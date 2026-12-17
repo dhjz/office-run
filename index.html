@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>工位微练 · 四合一节奏跟练</title>
+<!-- 引入 Vue 3 生产版 CDN（jsDelivr 静态节点，零构建单文件运行） -->
+<script src="https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/vue/3.5.22/vue.global.prod.js"></script>
+<style>
+/****************** 公用样式：基础变量、布局容器与顶部导航 **************/
+:root{
+  --mint:#10f5c0;--cyan:#22c1ff;--sky:#38bdf8;--lime:#a3e635;--orange:#fb923c;
+  --indigo:#818cf8;--amber:#f59e0b;--gold:#fbbf24;--violet:#a78bfa;--purple:#c084fc;
+  --text:#f1f5f9;--muted:#64748b;--card:rgba(15,28,38,.76);--border:rgba(255,255,255,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#02060a;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif}
+#app{width:100%;height:100dvh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 18%,#0b202a 0%,#03070b 72%)}
+
+/* 移动端全屏 / PC端居中圆角卡片容器 */
+.stage{position:relative;width:100%;height:100%;max-width:450px;max-height:920px;display:flex;flex-direction:column;justify-content:space-between;padding:env(safe-area-inset-top,14px) 18px env(safe-area-inset-bottom,14px);background:radial-gradient(ellipse at 50% 16%,rgba(16,245,192,.11) 0%,rgba(6,15,22,.97) 52%,#04090e 100%);overflow:hidden;transition:background .5s ease}
+.stage.theme-cyan{background:radial-gradient(ellipse at 50% 16%,rgba(34,193,255,.13) 0%,rgba(6,16,26,.97) 52%,#04090f 100%)}
+.stage.theme-indigo{background:radial-gradient(ellipse at 50% 16%,rgba(99,102,241,.14) 0%,rgba(9,12,28,.97) 52%,#050712 100%)}
+.stage.theme-amber{background:radial-gradient(ellipse at 50% 16%,rgba(245,158,11,.13) 0%,rgba(20,14,8,.97) 52%,#0b0805 100%)}
+.stage.theme-violet{background:radial-gradient(ellipse at 50% 16%,rgba(167,139,250,.14) 0%,rgba(14,10,28,.97) 52%,#070512 100%)}
+.stage.theme-purple{background:radial-gradient(ellipse at 50% 16%,rgba(192,132,252,.15) 0%,rgba(16,10,28,.97) 52%,#070512 100%)}
+@media(min-width:540px){
+  .stage{height:min(94dvh,880px);border-radius:28px;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 80px rgba(0,0,0,.78),0 0 60px rgba(16,245,192,.06)}
+}
+
+/* 背景氛围微粒 */
+.particles{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.dot{position:absolute;border-radius:50%;opacity:.26;animation:floatDot linear infinite}
+@keyframes floatDot{0%{transform:translateY(0) scale(1);opacity:.08}50%{opacity:.42}100%{transform:translateY(-80px) scale(.6);opacity:0}}
+
+/* 顶部导航栏 */
+.topbar{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;padding-top:4px;font-size:13px;color:#cbd5e1;min-height:32px}
+.brand-row{display:flex;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:7px;font-weight:700;letter-spacing:.4px}
+.brand-dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+.back-btn{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:#cbd5e1;padding:4px 10px 4px 7px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+.back-btn:hover{background:rgba(255,255,255,.14);color:#fff}
+.top-right{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;color:#94a3b8;font-size:12px}
+.top-right.done{color:var(--mint);font-weight:700;letter-spacing:1px}
+.icon-btn{background:rgba(255,255,255,.06);border:1px solid var(--border);color:#cbd5e1;width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s}
+.icon-btn:hover{background:rgba(255,255,255,.14);color:#fff}
+
+/****************** 公用样式：首页活动列表与打卡进度 **************/
+.home-scroll{position:relative;z-index:2;flex:1;overflow-y:auto;padding:8px 0 6px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+.home-scroll::-webkit-scrollbar{display:none}
+.home-hero{text-align:center;padding:4px 4px 0}
+.home-title{font-size:clamp(25px,7vw,31px);font-weight:900;letter-spacing:1.5px;margin-top:7px;background:linear-gradient(135deg,#fff 20%,#a7f3d0 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.home-sub{font-size:12px;color:#94a3b8;margin-top:4px}
+
+.daily-card{background:linear-gradient(135deg,rgba(16,245,192,.1),rgba(34,193,255,.06));border:1px solid rgba(16,245,192,.22);border-radius:16px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.daily-left{display:flex;flex-direction:column;gap:3px}
+.daily-label{font-size:12px;font-weight:700;color:#e2e8f0}
+.daily-sub{font-size:11px;color:#94a3b8}
+.daily-dots{display:flex;align-items:center;gap:5px}
+.daily-dot{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:#64748b;transition:.25s}
+.daily-dot.done{background:var(--mint);border-color:var(--mint);color:#022c22;box-shadow:0 0 12px rgba(16,245,192,.55)}
+
+.act-list{display:flex;flex-direction:column;gap:10px}
+.act-card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px 14px 12px;cursor:pointer;overflow:hidden;transition:transform .18s cubic-bezier(.22,1,.36,1),border-color .2s,box-shadow .2s}
+.act-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+.act-card.c-foot::before{background:linear-gradient(180deg,var(--mint),var(--cyan))}
+.act-card.c-kegel::before{background:linear-gradient(180deg,var(--indigo),var(--mint))}
+.act-card.c-neck::before{background:linear-gradient(180deg,var(--sky),var(--lime))}
+.act-card.c-ytwl::before{background:linear-gradient(180deg,var(--purple),var(--gold))}
+.act-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.2);box-shadow:0 12px 26px rgba(0,0,0,.4)}
+.act-card:active{transform:scale(.98)}
+.act-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.act-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.act-meta{flex:1;min-width:0}
+.act-title-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.act-name{font-size:16px;font-weight:800;color:#fff;letter-spacing:.4px}
+.act-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px}
+.act-desc{font-size:11.5px;color:#94a3b8;margin-top:3px;line-height:1.4}
+.act-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06);gap:8px}
+.act-tags{display:flex;gap:5px;flex-wrap:wrap}
+.act-tag{font-size:10px;color:#cbd5e1;background:rgba(255,255,255,.06);padding:2px 7px;border-radius:6px}
+.act-go{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.done-chip{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;color:#022c22;background:var(--mint);padding:2px 7px;border-radius:999px}
+
+/****************** 公用样式：胶囊、倒计时封面、HUD 与完成页 **************/
+.pill{display:inline-flex;align-items:center;justify-content:center;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.4px;transition:.25s}
+.pill-mint{background:rgba(16,245,192,.1);border:1px solid rgba(16,245,192,.32);color:var(--mint)}
+.pill-cyan{background:rgba(34,193,255,.12);border:1px solid rgba(34,193,255,.36);color:var(--cyan)}
+.pill-orange{background:rgba(251,146,60,.14);border:1px solid rgba(251,146,60,.42);color:var(--orange)}
+.pill-indigo{background:rgba(129,140,248,.14);border:1px solid rgba(129,140,248,.4);color:#a5b4fc}
+.pill-amber{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.42);color:var(--gold)}
+.pill-violet{background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.42);color:#c4b5fd}
+.pill-purple{background:rgba(192,132,252,.14);border:1px solid rgba(192,132,252,.42);color:#e9d5ff}
+.pill-sub{background:rgba(16,245,192,.08);border:1px solid rgba(16,245,192,.24);color:#d1fae5;padding:7px 18px;font-size:13px;font-weight:700}
+
+.intro-wrap{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.title-main{font-size:clamp(27px,7.8vw,36px);font-weight:800;letter-spacing:1.6px;line-height:1.15;color:#fff}
+.title-num{font-size:clamp(50px,13.5vw,68px);font-weight:900;line-height:1;letter-spacing:-1px}
+.title-num span{font-size:23px;font-weight:700;color:#fff;margin-left:4px;text-shadow:none}
+.title-letters{display:flex;align-items:center;gap:10px;font-size:clamp(40px,11vw,52px);font-weight:900;line-height:1;letter-spacing:2px}
+.intro-tip{font-size:12px;color:#94a3b8;letter-spacing:.3px;line-height:1.45;padding:0 6px}
+
+.ring-box{position:relative;width:144px;height:144px;margin:8px 0 4px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%;transition:transform .15s}
+.ring-box:active{transform:scale(.95)}
+.ring-svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.07);stroke-width:6}
+.ring-fg{fill:none;stroke-width:6;stroke-linecap:round}
+.ring-center{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-num{font-size:54px;font-weight:800;color:#fff;line-height:1}
+.ring-go{font-size:21px;font-weight:800;letter-spacing:2px}
+.ring-sub{font-size:11px;color:#94a3b8;margin-top:4px}
+.pulse-ring{animation:ringPulse 1.8s ease-in-out infinite}
+@keyframes ringPulse{0%,100%{box-shadow:0 0 0 0 rgba(16,245,192,.24)}50%{box-shadow:0 0 0 15px rgba(16,245,192,0)}}
+
+/* 底部关卡卡片 */
+.stage-cards{position:relative;z-index:2;display:grid;gap:8px;width:100%;margin-top:6px}
+.stage-cards.cols-3{grid-template-columns:repeat(3,1fr)}
+.stage-cards.cols-4{grid-template-columns:repeat(4,1fr)}
+.scard{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:9px 8px;text-align:left;position:relative;overflow:hidden}
+.scard::before{content:"";position:absolute;top:0;left:0;right:0;height:2.5px;background:var(--accent,var(--mint))}
+.scard-tag{font-size:10.5px;font-weight:700;margin-bottom:3px;color:var(--accent,var(--mint));white-space:nowrap}
+.scard-val{font-size:15.5px;font-weight:800;color:#fff}
+.scard-desc{font-size:9.5px;color:#94a3b8;margin-top:3px;line-height:1.25}
+
+/* 训练顶部进度条与 HUD */
+.prog-row{position:relative;z-index:2;display:flex;align-items:center;gap:8px;margin-top:5px}
+.round-chip{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#e2e8f0;white-space:nowrap}
+.prog-wrap{flex:1;display:grid;gap:7px}
+.prog-wrap.cols-3{grid-template-columns:repeat(3,1fr)}
+.prog-wrap.cols-4{grid-template-columns:repeat(4,1fr)}
+.prog-item{display:flex;flex-direction:column;align-items:center;gap:4px}
+.prog-label{font-size:10.5px;color:#64748b;font-weight:600;transition:.2s;white-space:nowrap}
+.prog-item.active .prog-label{color:#e2e8f0}
+.prog-track{width:100%;height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .18s linear}
+
+.hud{position:relative;z-index:2;text-align:center;margin-top:4px}
+.counter-row{display:flex;align-items:baseline;justify-content:center;gap:4px;margin:2px 0}
+.counter-num{font-size:clamp(44px,12vw,56px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1;transition:transform .08s ease,color .15s,text-shadow .15s}
+.counter-num.pop{transform:scale(1.1)}
+.counter-total{font-size:16.5px;font-weight:600;color:#64748b}
+.action-title{font-size:clamp(16px,4.6vw,19.5px);font-weight:800;letter-spacing:.6px;transition:color .12s}
+.rhythm-sub{font-size:11.5px;color:#94a3b8;margin-top:2px}
+
+/* 公用音游轨道骨架与判定线 */
+.lanes-wrap{position:relative;z-index:2;flex:1;min-height:172px;max-height:262px;margin:6px 0 2px;display:flex;flex-direction:column}
+.lanes-head{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 10px 5px;font-size:11.5px;font-weight:700;text-align:center}
+.lane-field{position:relative;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 10px;overflow:hidden}
+.lane{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.01) 0%,rgba(255,255,255,.038) 85%,rgba(255,255,255,.01) 100%);border-left:1px solid rgba(255,255,255,.05);border-right:1px solid rgba(255,255,255,.05);border-radius:10px;overflow:hidden}
+.lane-flash{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .18s ease-out}
+.lane-flash.on{opacity:1;transition:none}
+.lane-clip{position:absolute;top:0;left:0;right:0;height:86%;overflow:hidden}
+.hit-line-wrap{position:absolute;left:10px;right:10px;top:86%;height:2px;pointer-events:none;z-index:4}
+.hit-line-wrap.full{left:0;right:0}
+.hit-line{width:100%;height:2px;background:linear-gradient(90deg,transparent,rgba(34,193,255,.8),rgba(16,245,192,.95),rgba(163,230,53,.8),transparent);box-shadow:0 0 12px rgba(16,245,192,.8);transition:background .25s,box-shadow .14s}
+.hit-caption{text-align:center;font-size:11px;color:#64748b;margin-top:4px}
+
+/* 公用长条音符样式 */
+.note-bar{position:absolute;left:10%;width:80%;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;letter-spacing:.5px;white-space:nowrap;overflow:hidden;pointer-events:none;will-change:top,height}
+.note-bar.c-mint{background:linear-gradient(180deg,rgba(16,245,192,.72) 0%,rgba(16,245,192,.96) 100%);border:1px solid rgba(167,243,208,.75);border-bottom:3px solid #ecfdf5;color:#022c22;box-shadow:0 0 18px rgba(16,245,192,.45)}
+.note-bar.c-sky{background:linear-gradient(180deg,rgba(14,165,233,.75) 0%,rgba(56,189,248,.96) 100%);border:1px solid rgba(186,230,253,.75);border-bottom:3px solid #f0f9ff;color:#031c2e;box-shadow:0 0 18px rgba(56,189,248,.5)}
+.note-bar.c-lime{background:linear-gradient(180deg,rgba(132,204,22,.76) 0%,rgba(190,242,100,.96) 100%);border:1px solid rgba(236,252,203,.75);border-bottom:3px solid #f7fee7;color:#142804;box-shadow:0 0 18px rgba(163,230,53,.5)}
+.note-bar.c-indigo{background:linear-gradient(180deg,rgba(99,102,241,.76) 0%,rgba(129,140,248,.96) 100%);border:1px solid rgba(199,210,254,.75);border-bottom:3px solid #eef2ff;color:#1e1b4b;box-shadow:0 0 18px rgba(129,140,248,.55)}
+.note-bar.c-indigo-short{left:8%;width:84%;border-radius:999px;background:linear-gradient(90deg,#6366f1,#a5b4fc,#6366f1);border:1px solid rgba(199,210,254,.75);box-shadow:0 0 18px rgba(129,140,248,.8),0 0 30px rgba(99,102,241,.45)}
+.note-bar.c-amber{background:linear-gradient(180deg,rgba(245,158,11,.76) 0%,rgba(251,191,36,.96) 100%);border:1px solid rgba(253,230,138,.78);border-bottom:3px solid #fffbeb;color:#451a03;box-shadow:0 0 20px rgba(245,158,11,.55)}
+
+/* 公用关卡切换浮层横幅 */
+.banner-pop{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);z-index:10;padding:8px 18px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap;backdrop-filter:blur(10px);box-shadow:0 8px 28px rgba(0,0,0,.6);animation:bannerIn .28s cubic-bezier(.22,1,.36,1)}
+.banner-pop.cyan{background:rgba(7,24,36,.92);border:1.5px solid var(--cyan);color:#e0f2fe;box-shadow:0 0 24px rgba(34,193,255,.38)}
+.banner-pop.orange{background:rgba(36,18,7,.92);border:1.5px solid var(--orange);color:#ffedd5;box-shadow:0 0 24px rgba(251,146,60,.38)}
+.banner-pop.indigo{background:rgba(15,18,46,.92);border:1.5px solid var(--indigo);color:#e0e7ff;box-shadow:0 0 26px rgba(129,140,248,.45)}
+.banner-pop.amber{background:rgba(38,22,7,.92);border:1.5px solid var(--amber);color:#fef3c7;box-shadow:0 0 26px rgba(245,158,11,.45)}
+.banner-pop.mint{background:rgba(5,32,26,.92);border:1.5px solid var(--mint);color:#d1fae5;box-shadow:0 0 26px rgba(16,245,192,.45)}
+.banner-pop.violet{background:rgba(24,14,46,.92);border:1.5px solid var(--violet);color:#ede9fe;box-shadow:0 0 26px rgba(167,139,250,.45)}
+.banner-pop.purple{background:rgba(26,12,44,.92);border:1.5px solid var(--purple);color:#f3e8ff;box-shadow:0 0 26px rgba(192,132,252,.45)}
+@keyframes bannerIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.86)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+
+/* 公用人物画布与底部踏板 */
+.figure-box{position:relative;z-index:2;height:144px;display:flex;align-items:center;justify-content:center}
+.figure-svg{width:300px;height:140px;overflow:visible}
+.pedals{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 10px;margin-top:2px}
+.pedal{height:38px;border-radius:11px;border:1px solid rgba(255,255,255,.1);background:rgba(15,28,36,.78);color:#94a3b8;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;transition:transform .12s cubic-bezier(.2,1.2,.4,1),background .14s,box-shadow .14s,color .14s;cursor:pointer}
+.pedal.on-sky{background:linear-gradient(135deg,#0ea5e9,#38bdf8);border-color:#7dd3fc;color:#031521;box-shadow:0 0 20px rgba(56,189,248,.65);transform:translateY(-3px)}
+.pedal.on-lime{background:linear-gradient(135deg,#84cc16,#bef264);border-color:#d9f99d;color:#0f1f04;box-shadow:0 0 20px rgba(163,230,53,.65);transform:translateY(-3px)}
+.pedal.on-mint{background:linear-gradient(135deg,#0ce6b3,#2dd4bf);border-color:#99f6e4;color:#022c22;box-shadow:0 0 20px rgba(16,245,192,.65);transform:translateY(-3px)}
+.pedal.on-indigo{background:linear-gradient(135deg,#6366f1,#818cf8);border-color:#c7d2fe;color:#ffffff;box-shadow:0 0 20px rgba(129,140,248,.65);transform:translateY(-3px)}
+.pedal.on-amber{background:linear-gradient(135deg,#f59e0b,#fbbf24);border-color:#fde68a;color:#451a03;box-shadow:0 0 20px rgba(245,158,11,.65);transform:translateY(-3px)}
+.pedal.foot-tilt{transform:translateY(-4px) rotate(-5deg)}
+
+/* 完成页、底部文案与暂停遮罩 */
+.done-wrap{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.check-ring{width:62px;height:62px;border-radius:50%;border:2px solid var(--mint);background:rgba(16,245,192,.12);display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(16,245,192,.35);animation:popIn .45s cubic-bezier(.18,1.3,.4,1)}
+@keyframes popIn{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.done-num{font-size:68px;font-weight:900;color:var(--mint);line-height:1;text-shadow:0 0 28px rgba(16,245,192,.45)}
+.done-sub{font-size:13.5px;color:#94a3b8}
+.cta-btn{margin-top:6px;padding:11px 26px;border-radius:999px;border:none;background:linear-gradient(90deg,#10f5c0,#22d3ee);color:#031c18;font-size:14.5px;font-weight:800;letter-spacing:.4px;box-shadow:0 0 26px rgba(16,245,192,.42);cursor:pointer;transition:transform .15s}
+.cta-btn:active{transform:scale(.96)}
+.done-btns{display:flex;gap:10px;margin-top:4px}
+.replay-btn{padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#cbd5e1;font-size:12.5px;font-weight:600;cursor:pointer}
+.replay-btn:hover{background:rgba(255,255,255,.12);color:#fff}
+
+.footer{position:relative;z-index:2;text-align:center;padding-top:5px;line-height:1.5}
+.footer-main{font-size:11.5px;color:#94a3b8}
+.footer-sub{font-size:10.5px;color:#475569}
+
+.pause-mask{position:absolute;inset:0;z-index:20;background:rgba(3,9,14,.82);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.pause-title{font-size:22px;font-weight:800;letter-spacing:2px}
+.pause-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/****************** 01. 工位勾脚运动专属样式 **************/
+.note{position:absolute;left:12%;width:76%;height:11px;border-radius:999px;transform:translateY(-50%);pointer-events:none;z-index:3;will-change:top}
+.note.both{background:linear-gradient(90deg,#0ce6b3,#4fffe0,#0ce6b3);box-shadow:0 0 14px rgba(16,245,192,.9),0 0 26px rgba(16,245,192,.45)}
+.note.left{background:linear-gradient(90deg,#0ea5e9,#67e8f9,#0ea5e9);box-shadow:0 0 14px rgba(34,193,255,.9),0 0 26px rgba(34,193,255,.45)}
+.note.right{background:linear-gradient(90deg,#84cc16,#d9f99d,#84cc16);box-shadow:0 0 14px rgba(163,230,53,.9),0 0 26px rgba(163,230,53,.45)}
+.note-link{position:absolute;left:28%;right:28%;height:1px;border-top:1.5px dashed rgba(16,245,192,.45);transform:translateY(-50%);pointer-events:none;z-index:2;will-change:top}
+.foot-g{transition:transform .11s cubic-bezier(.2,1.2,.4,1)}
+.foot-arrow{opacity:0;transition:opacity .12s}
+.foot-arrow.show{opacity:1}
+
+/****************** 02. 工位提肛运动专属样式 **************/
+.single-track-wrap{position:relative;z-index:2;flex:1;min-height:175px;max-height:265px;margin:6px 0 2px;display:flex;flex-direction:column;align-items:center}
+.single-track-field{position:relative;flex:1;width:62%;max-width:240px;background:linear-gradient(180deg,rgba(255,255,255,.01) 0%,rgba(255,255,255,.045) 86%,rgba(255,255,255,.01) 100%);border-left:1px solid rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.06);border-radius:12px;overflow:hidden}
+.track-head{font-size:11.5px;font-weight:700;letter-spacing:.5px;margin-bottom:5px}
+.pelvis-pulse{transition:opacity .14s ease,transform .18s cubic-bezier(.2,1.2,.4,1);transform-origin:112px 84px}
+.pelvis-pulse.on{opacity:1;transform:scale(1.12)}
+.pelvis-pulse.off{opacity:0;transform:scale(.65)}
+.up-arrows{transition:opacity .14s,transform .18s ease}
+.up-arrows.on{opacity:1;transform:translateY(-3px)}
+.up-arrows.off{opacity:0;transform:translateY(3px)}
+.status-bar-wrap{position:relative;z-index:2;display:flex;justify-content:center;margin-top:2px}
+.status-bar{width:78%;height:38px;border-radius:11px;border:1px solid rgba(255,255,255,.1);background:rgba(15,26,34,.78);color:#94a3b8;font-size:13.5px;font-weight:800;letter-spacing:.8px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s cubic-bezier(.2,1.2,.4,1),background .14s,box-shadow .14s,color .14s}
+.status-bar.on-s1{background:linear-gradient(90deg,#0ce6b3,#2dd4bf);border-color:#99f6e4;color:#022c22;box-shadow:0 0 22px rgba(16,245,192,.55);transform:translateY(-3px) scale(1.02)}
+.status-bar.on-s2{background:linear-gradient(90deg,#6366f1,#818cf8);border-color:#c7d2fe;color:#ffffff;box-shadow:0 0 22px rgba(129,140,248,.65);transform:translateY(-3px) scale(1.02)}
+.status-bar.on-s3{background:linear-gradient(90deg,#f59e0b,#fbbf24);border-color:#fde68a;color:#451a03;box-shadow:0 0 22px rgba(245,158,11,.6);transform:translateY(-3px) scale(1.02)}
+
+/****************** 03. 工位颈椎舒缓操专属样式 **************/
+.neck-smooth{transition:transform .42s cubic-bezier(.25,.8,.25,1),opacity .28s ease,stroke .28s ease}
+
+/****************** 04. YTWL 开肩美背运动专属样式 **************/
+.letter-watermark{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:102px;font-weight:900;opacity:.11;pointer-events:none;z-index:1;transition:color .3s,transform .15s}
+.letter-watermark.hit{opacity:.22;transform:translate(-50%,-50%) scale(1.08)}
+.note-bar.c-W1{background:linear-gradient(180deg,rgba(139,92,246,.52),rgba(167,139,250,.82));border:1px solid rgba(221,214,254,.65);border-bottom:2px solid #ede9fe;color:#1e1b4b;box-shadow:0 0 12px rgba(139,92,246,.4)}
+.note-bar.c-W2{background:linear-gradient(180deg,rgba(168,85,247,.84),rgba(216,180,254,.98));border:1px solid rgba(243,232,255,.88);border-bottom:3px solid #ffffff;color:#2e1065;box-shadow:0 0 20px rgba(192,132,252,.65)}
+.note-bar.c-L1{background:linear-gradient(180deg,rgba(217,119,6,.56),rgba(245,158,11,.84));border:1px solid rgba(253,230,138,.65);border-bottom:2px solid #fef3c7;color:#451a03;box-shadow:0 0 12px rgba(245,158,11,.38)}
+.note-bar.c-L2{background:linear-gradient(180deg,rgba(245,158,11,.85),rgba(253,224,71,.98));border:1px solid rgba(254,249,195,.9);border-bottom:3px solid #ffffff;color:#451a03;box-shadow:0 0 20px rgba(251,191,36,.65)}
+.ytwl-svg{width:336px;height:146px;overflow:visible}
+.scapula{transition:transform .24s cubic-bezier(.22,1,.36,1),fill .2s,filter .2s}
+.step-row{position:relative;z-index:2;display:grid;gap:6px;padding:0 6px;margin-top:2px}
+.step-row.cols-2{grid-template-columns:repeat(2,1fr)}
+.step-row.cols-4{grid-template-columns:repeat(4,1fr)}
+.step-pill{height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.09);background:rgba(15,26,36,.78);color:#64748b;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:transform .14s,background .15s,color .15s,box-shadow .15s}
+.step-pill.on-Y{background:linear-gradient(135deg,#0ce6b3,#2dd4bf);border-color:#99f6e4;color:#022c22;box-shadow:0 0 16px rgba(16,245,192,.55);transform:translateY(-2px)}
+.step-pill.on-T{background:linear-gradient(135deg,#0ea5e9,#38bdf8);border-color:#bae6fd;color:#031c2e;box-shadow:0 0 16px rgba(34,193,255,.55);transform:translateY(-2px)}
+.step-pill.on-W{background:linear-gradient(135deg,#9333ea,#c084fc);border-color:#e9d5ff;color:#fff;box-shadow:0 0 16px rgba(192,132,252,.6);transform:translateY(-2px)}
+.step-pill.on-L{background:linear-gradient(135deg,#f59e0b,#fbbf24);border-color:#fde68a;color:#451a03;box-shadow:0 0 16px rgba(251,191,36,.58);transform:translateY(-2px)}
+.step-pill.on-soft{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#f1f5f9}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="stage" :class="stageThemeClass">
+    <!-- 背景氛围微粒 -->
+    <div class="particles">
+      <span v-for="p in particles" :key="p.id" class="dot"
+        :style="{left:p.x+'%',top:p.y+'%',width:p.s+'px',height:p.s+'px',background:p.c,animationDuration:p.d+'s',animationDelay:p.dl+'s'}"></span>
+    </div>
+
+    <!-- /****************** 公用视图：顶部导航栏 **************/ -->
+    <div class="topbar">
+      <div class="brand-row">
+        <button v-if="view==='exercise'" class="back-btn" @click="goHome">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          首页
+        </button>
+        <div class="brand"><span class="brand-dot"></span>工位微练</div>
+      </div>
+
+      <div class="top-right" :class="{done: view==='exercise' && phase==='done'}">
+        <template v-if="view==='home'">今日 {{ completedCount }} / {{ exercises.length }}</template>
+        <template v-else-if="phase==='intro' || phase==='countdown'">{{ currentMeta.topBadge }}</template>
+        <template v-else-if="phase==='workout'">
+          <span>{{ formattedElapsed }} / {{ formattedTotal }}</span>
+          <button class="icon-btn" @click="toggleMute" :title="muted?'取消静音':'静音'">
+            <svg v-if="!muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <svg v-else width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+          <button class="icon-btn" @click="togglePause" :title="paused?'继续':'暂停'">
+            <svg v-if="!paused" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            <svg v-else width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+          </button>
+        </template>
+        <template v-else>100% COMPLETE</template>
+      </div>
+    </div>
+
+    <!-- /****************** 公用视图：首页活动列表 **************/ -->
+    <template v-if="view==='home'">
+      <div class="home-scroll">
+        <div class="home-hero">
+          <div class="pill pill-mint">坐着就能练 · 节奏音游跟练</div>
+          <div class="home-title">工位微练四合一</div>
+          <div class="home-sub">久坐护腿、提肛护核心、舒缓颈椎与开肩美背一站式跟练</div>
+        </div>
+
+        <!-- 今日打卡总进度 -->
+        <div class="daily-card">
+          <div class="daily-left">
+            <div class="daily-label">今日打卡进度 · {{ completedCount }} / {{ exercises.length }}</div>
+            <div class="daily-sub">{{ completedCount === exercises.length ? '今日全套 4 项工位微练已达成！' : '任选下方一项，跟着霓虹节拍开练' }}</div>
+          </div>
+          <div class="daily-dots">
+            <div v-for="(ex, idx) in exercises" :key="ex.id" class="daily-dot" :class="{done: isDoneToday(ex.id)}" :title="ex.title">
+              <span v-if="isDoneToday(ex.id)">✓</span>
+              <span v-else>{{ idx + 1 }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 项训练活动卡片列表 -->
+        <div class="act-list">
+          <div v-for="ex in exercises" :key="ex.id" class="act-card" :class="'c-'+ex.id" @click="openExercise(ex.id)">
+            <div class="act-top">
+              <div class="act-icon" :style="{background: ex.iconBg, color: ex.accent}">
+                <!-- 01. 勾脚图标 -->
+                <svg v-if="ex.id==='foot'" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 4v9a4 4 0 0 0 4 4h6"/><path d="M18 17l3-4"/><path d="M14 9l3-3 3 3"/>
+                </svg>
+                <!-- 02. 提肛图标 -->
+                <svg v-else-if="ex.id==='kegel'" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="14" r="6"/><path d="M12 16V8"/><polyline points="9 11 12 8 15 11"/>
+                </svg>
+                <!-- 03. 颈椎图标 -->
+                <svg v-else-if="ex.id==='neck'" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="7" r="3.5"/><path d="M6 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M18 6l2 2-2 2"/><path d="M6 6L4 8l2 2"/>
+                </svg>
+                <!-- 04. YTWL 开肩美背图标 -->
+                <svg v-else width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="6" r="2.8"/><path d="M4 5l4 6h8l4-6"/><path d="M9 11v9"/><path d="M15 11v9"/>
+                </svg>
+              </div>
+              <div class="act-meta">
+                <div class="act-title-row">
+                  <span class="act-name">{{ ex.title }}</span>
+                  <span class="act-badge" :style="{background: ex.iconBg, color: ex.accent}">{{ ex.topBadge }}</span>
+                  <span v-if="isDoneToday(ex.id)" class="done-chip">✓ 已打卡</span>
+                </div>
+                <div class="act-desc">{{ ex.homeDesc }}</div>
+              </div>
+            </div>
+            <div class="act-bottom">
+              <div class="act-tags">
+                <span v-for="t in ex.tags" :key="t" class="act-tag">{{ t }}</span>
+              </div>
+              <span class="act-go" :style="{color: ex.accent}">
+                开始跟练
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="footer-main">PC 端支持空格开始/暂停 · M 键静音 · ESC 返回首页</div>
+        <div class="footer-sub">每天碎片时间轻松打卡</div>
+      </div>
+    </template>
+
+    <!-- /****************** 公用视图：运动详情主容器 **************/ -->
+    <template v-else>
+      <!-- 阶段 A：封面与 3-2-1 倒计时 -->
+      <template v-if="phase==='intro' || phase==='countdown'">
+        <div class="intro-wrap">
+          <div class="pill" :class="currentMeta.introPillClass">{{ currentMeta.introPill }}</div>
+          <div class="title-main">{{ currentMeta.title }}</div>
+
+          <!-- YTWL 专属四色大字母标题，其他运动显示总次数 -->
+          <div v-if="activeExId==='ytwl'" class="title-letters">
+            <span style="color:var(--mint);text-shadow:0 0 20px rgba(16,245,192,.45)">Y</span>
+            <span style="color:var(--cyan);text-shadow:0 0 20px rgba(34,193,255,.45)">T</span>
+            <span style="color:var(--purple);text-shadow:0 0 20px rgba(192,132,252,.5)">W</span>
+            <span style="color:var(--gold);text-shadow:0 0 20px rgba(251,191,36,.45)">L</span>
+          </div>
+          <div v-else class="title-num" :style="{color: currentMeta.accent, textShadow: '0 0 28px '+currentMeta.accent+'66'}">
+            {{ currentMeta.totalReps }}<span>次</span>
+          </div>
+
+          <div class="pill pill-sub">{{ currentMeta.benefit }}</div>
+          <div class="intro-tip">{{ currentMeta.introTip }}</div>
+
+          <!-- 开始 / 倒计时圆环 -->
+          <div class="ring-box" :class="{'pulse-ring': phase==='intro'}" @click="startCountdown">
+            <svg class="ring-svg" viewBox="0 0 120 120">
+              <circle class="ring-bg" cx="60" cy="60" r="52"/>
+              <circle class="ring-fg" cx="60" cy="60" r="52"
+                :stroke="currentMeta.accent"
+                :style="{filter: 'drop-shadow(0 0 8px '+currentMeta.accent+')'}"
+                :stroke-dasharray="ringCircumference"
+                :stroke-dashoffset="countdownOffset"/>
+            </svg>
+            <div class="ring-center">
+              <template v-if="phase==='intro'">
+                <div class="ring-go" :style="{color: currentMeta.accent}">开始</div>
+                <div class="ring-sub">点击或按空格</div>
+              </template>
+              <template v-else>
+                <div class="ring-num">{{ countdownVal }}</div>
+              </template>
+            </div>
+          </div>
+          <div class="intro-tip">{{ currentMeta.bottomTip }}</div>
+        </div>
+
+        <!-- 底部关卡概览卡片 -->
+        <div class="stage-cards" :class="'cols-'+currentMeta.stages.length">
+          <div v-for="st in currentMeta.stages" :key="st.tag" class="scard" :style="{'--accent': st.color}">
+            <div class="scard-tag">{{ st.tag }}</div>
+            <div class="scard-val">{{ st.reps }} 次</div>
+            <div v-if="st.shortDesc" class="scard-desc">{{ st.shortDesc }}</div>
+          </div>
+        </div>
+        <div class="footer"><div class="footer-sub">每天碎片时间轻松打卡</div></div>
+      </template>
+
+      <!-- 阶段 B：音游节拍训练主界面 -->
+      <template v-else-if="phase==='workout'">
+        <!-- 顶部进度条（YTWL 左侧附带轮次标签） -->
+        <div class="prog-row">
+          <div v-if="activeExId==='ytwl'" class="round-chip">第 {{ ytwlState.round }} / 3 轮</div>
+          <div class="prog-wrap" :class="'cols-'+currentMeta.stages.length">
+            <div v-for="(st, idx) in currentMeta.stages" :key="st.tag" class="prog-item" :class="{active: isStageActive(idx)}">
+              <span class="prog-label">{{ st.progLabel || st.tag }}</span>
+              <div class="prog-track">
+                <div class="prog-fill" :style="{width: stageProgress(idx)+'%', background: st.color}"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中央计数 HUD -->
+        <div class="hud">
+          <div class="pill" :class="hudPillClass">{{ hudBadgeText }}</div>
+          <div class="counter-row">
+            <span class="counter-num" :class="{pop: counterPop}" :style="hudCounterStyle">{{ paddedCount }}</span>
+            <span class="counter-total">/ {{ currentMeta.totalReps }}</span>
+          </div>
+          <div class="action-title" :style="{color: hudActionColor}">{{ hudActionLabel }}</div>
+          <div class="rhythm-sub">{{ hudRhythmLabel }}</div>
+        </div>
+
+        <!-- /****************** 01. 工位勾脚运动：轨道、小人与踏板 **************/ -->
+        <template v-if="activeExId==='foot'">
+          <div class="lanes-wrap">
+            <div class="lanes-head">
+              <span style="color:var(--cyan)">L · 左脚</span>
+              <span style="color:var(--lime)">R · 右脚</span>
+            </div>
+            <div class="lane-field">
+              <div class="lane">
+                <div class="lane-flash" :class="{on: footState.flashL}" :style="{background: footState.flashLColor}"></div>
+                <div v-for="n in visibleNotes" :key="'FL'+n.id" v-show="n.type==='L' || n.type==='B'"
+                  class="note" :class="n.type==='B'?'both':'left'" :style="{top: n.y + '%'}"></div>
+              </div>
+              <div class="lane">
+                <div class="lane-flash" :class="{on: footState.flashR}" :style="{background: footState.flashRColor}"></div>
+                <div v-for="n in visibleNotes" :key="'FR'+n.id" v-show="n.type==='R' || n.type==='B'"
+                  class="note" :class="n.type==='B'?'both':'right'" :style="{top: n.y + '%'}"></div>
+              </div>
+              <div v-for="n in visibleNotes" :key="'FC'+n.id" v-show="n.type==='B'"
+                class="note-link" :style="{top: n.y + '%'}"></div>
+              <div class="hit-line-wrap"><div class="hit-line"></div></div>
+              <div v-if="activeBanner" class="banner-pop" :class="activeBanner.color">{{ activeBanner.text }}</div>
+            </div>
+            <div class="hit-caption">方块落到发光线就勾一下</div>
+          </div>
+
+          <div class="figure-box">
+            <svg class="figure-svg" viewBox="0 0 280 136">
+              <line x1="25" y1="122" x2="255" y2="122" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>
+              <line x1="168" y1="70" x2="238" y2="70" stroke="rgba(148,163,184,.35)" stroke-width="2" stroke-linecap="round"/>
+              <path d="M188 67 L208 67 L215 50" fill="none" stroke="rgba(148,163,184,.45)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M74 40 L74 84 Q74 92 84 92 L124 92" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="98" y1="92" x2="98" y2="120" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+              <line x1="78" y1="120" x2="118" y2="120" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="96" cy="20" r="11" fill="#e2e8f0"/>
+              <path d="M96 34 L94 74" stroke="#e2e8f0" stroke-width="13" stroke-linecap="round"/>
+              <path d="M96 42 L112 62 L146 64" fill="none" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M96 77 L138 77" stroke="#cbd5e1" stroke-width="11" stroke-linecap="round"/>
+              <path d="M135 78 L143 117" :stroke="footState.leftLift ? '#22c1ff' : '#64748b'" stroke-width="7.5" stroke-linecap="round" style="transition:stroke .1s"/>
+              <g class="foot-g" :style="{transformOrigin:'143px 118px', transform: footState.leftLift ? 'rotate(-30deg)' : 'rotate(0deg)'}">
+                <path d="M143 118 L164 118" :stroke="footState.leftLift ? '#22c1ff' : '#64748b'" stroke-width="6.5" stroke-linecap="round" :style="footState.leftLift ? 'filter:drop-shadow(0 0 8px #22c1ff)' : ''"/>
+              </g>
+              <path d="M141 78 L149 117" :stroke="footState.rightLift ? '#a3e635' : '#94a3b8'" stroke-width="8" stroke-linecap="round" style="transition:stroke .1s"/>
+              <g class="foot-g" :style="{transformOrigin:'149px 118px', transform: footState.rightLift ? 'rotate(-30deg)' : 'rotate(0deg)'}">
+                <path d="M149 118 L170 118" :stroke="footState.rightLift ? '#a3e635' : '#94a3b8'" stroke-width="7" stroke-linecap="round" :style="footState.rightLift ? 'filter:drop-shadow(0 0 8px #a3e635)' : ''"/>
+              </g>
+              <g class="foot-arrow" :class="{show: footState.leftLift || footState.rightLift}">
+                <path d="M174 116 Q180 106 175 97" fill="none" :stroke="footBothLift ? '#10f5c0' : (footState.leftLift ? '#22c1ff' : '#a3e635')" stroke-width="2" stroke-linecap="round"/>
+                <polyline points="171,100 175,96 179,100" fill="none" :stroke="footBothLift ? '#10f5c0' : (footState.leftLift ? '#22c1ff' : '#a3e635')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <circle cx="187" cy="117" r="2" fill="#64748b"/>
+              <text x="193" y="120" fill="#64748b" font-size="10">脚跟贴地不离地</text>
+            </svg>
+          </div>
+
+          <div class="pedals">
+            <div class="pedal" :class="{'on-sky foot-tilt': footState.leftLift}" @pointerdown="manualFoot('L')">L 左脚</div>
+            <div class="pedal" :class="{'on-lime foot-tilt': footState.rightLift}" @pointerdown="manualFoot('R')">R 右脚</div>
+          </div>
+        </template>
+
+        <!-- /****************** 02. 工位提肛运动：轨道、小人与状态条 **************/ -->
+        <template v-else-if="activeExId==='kegel'">
+          <div class="single-track-wrap">
+            <div class="track-head" :style="{color: kegelThemeHex}">吸间呼吸提肛轨</div>
+            <div class="single-track-field">
+              <div class="lane-flash" :class="{on: isSqueezing}" :style="{background: kegelGlowBg}"></div>
+              <div class="lane-clip">
+                <div v-for="n in visibleNotes" :key="'K'+n.id"
+                  class="note-bar" :class="n.barClass"
+                  :style="{top: n.top + '%', height: n.height + '%'}">
+                  <span v-if="n.label">{{ n.label }}</span>
+                </div>
+              </div>
+              <div class="hit-line-wrap full"><div class="hit-line" :style="kegelHitLineStyle"></div></div>
+            </div>
+            <div v-if="activeBanner" class="banner-pop" :class="activeBanner.color">{{ activeBanner.text }}</div>
+            <div class="hit-caption">方块落线向上收紧 · 长条持续保持</div>
+          </div>
+
+          <div class="figure-box">
+            <svg class="figure-svg" viewBox="0 0 300 136">
+              <line x1="30" y1="122" x2="270" y2="122" stroke="rgba(255,255,255,.1)" stroke-width="1.5"/>
+              <line x1="176" y1="70" x2="246" y2="70" stroke="rgba(148,163,184,.35)" stroke-width="2" stroke-linecap="round"/>
+              <path d="M196 67 L216 67 L223 50" fill="none" stroke="rgba(148,163,184,.45)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M88 40 L88 86 Q88 94 98 94 L136 94" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="112" y1="94" x2="112" y2="120" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+              <line x1="92" y1="120" x2="132" y2="120" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="110" cy="20" r="11" fill="#e2e8f0"/>
+              <path d="M110 34 L108 78" stroke="#e2e8f0" stroke-width="13" stroke-linecap="round"/>
+              <path d="M110 43 L126 63 L158 65" fill="none" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M110 80 L152 80" stroke="#cbd5e1" stroke-width="11" stroke-linecap="round"/>
+              <path d="M149 81 L154 119" stroke="#94a3b8" stroke-width="8.5" stroke-linecap="round"/>
+              <path d="M154 119 L172 119" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+              <g class="pelvis-pulse" :class="isSqueezing ? 'on' : 'off'">
+                <circle cx="112" cy="84" r="24" :fill="kegelThemeHex" opacity=".18"/>
+                <circle cx="112" cy="84" r="15" :fill="kegelThemeHex" opacity=".38"/>
+                <circle cx="112" cy="84" r="7.5" :fill="kegelThemeHex" :style="'filter:drop-shadow(0 0 10px '+kegelThemeHex+')'"/>
+              </g>
+              <circle v-if="!isSqueezing" cx="112" cy="84" r="11" fill="rgba(148,163,184,.14)"/>
+              <g class="up-arrows" :class="isSqueezing ? 'on' : 'off'">
+                <path d="M112 89 L112 74" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                <polyline points="107,79 112,73 117,79" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <text x="80" y="87" text-anchor="end" font-size="11" font-weight="700" :fill="isSqueezing ? kegelThemeHex : '#64748b'">
+                {{ isSqueezing ? '盆底收紧上提 ↑' : '自然呼气放松' }}
+              </text>
+              <text x="190" y="118" fill="#64748b" font-size="10">· 外表不动 · 隐蔽锻炼</text>
+            </svg>
+          </div>
+
+          <div class="status-bar-wrap">
+            <div class="status-bar"
+              :class="isSqueezing ? 'on-s'+currentStage : ''"
+              @pointerdown="kegelState.manualHold = true"
+              @pointerup="kegelState.manualHold = false"
+              @pointerleave="kegelState.manualHold = false">
+              {{ hudActionLabel }}
+            </div>
+          </div>
+        </template>
+
+        <!-- /****************** 03. 工位颈椎舒缓操：轨道、小人与指示条 **************/ -->
+        <template v-else-if="activeExId==='neck'">
+          <div class="lanes-wrap">
+            <div class="lanes-head">
+              <span :style="{color: neckLaneMeta.leftColor}">{{ neckLaneMeta.leftHead }}</span>
+              <span :style="{color: neckLaneMeta.rightColor}">{{ neckLaneMeta.rightHead }}</span>
+            </div>
+            <div class="lane-field">
+              <div class="lane">
+                <div class="lane-flash" :class="{on: neckLeftOn}" :style="{background: neckLaneMeta.leftGlow}"></div>
+                <div class="lane-clip">
+                  <div v-for="n in visibleNotes" :key="'NL'+n.id" v-show="n.lane==='L' || n.lane==='B'"
+                    class="note-bar" :class="n.leftClass"
+                    :style="{top: n.top + '%', height: n.height + '%'}">
+                    <span>{{ n.leftText }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="lane">
+                <div class="lane-flash" :class="{on: neckRightOn}" :style="{background: neckLaneMeta.rightGlow}"></div>
+                <div class="lane-clip">
+                  <div v-for="n in visibleNotes" :key="'NR'+n.id" v-show="n.lane==='R' || n.lane==='B'"
+                    class="note-bar" :class="n.rightClass"
+                    :style="{top: n.top + '%', height: n.height + '%'}">
+                    <span>{{ n.rightText }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="hit-line-wrap"><div class="hit-line" :style="neckHitLineStyle"></div></div>
+              <div v-if="activeBanner" class="banner-pop" :class="activeBanner.color">{{ activeBanner.text }}</div>
+            </div>
+            <div class="hit-caption">长条经过灯线缓慢保持拉伸 · 结束时柔和回正</div>
+          </div>
+
+          <div class="figure-box">
+            <svg class="figure-svg" viewBox="0 0 300 136">
+              <text x="150" y="131" text-anchor="middle" fill="#64748b" font-size="9.5">· 全程极慢丝滑到底 · 切忌猛甩或360°绕头 · 沉肩护颈</text>
+              <g class="neck-smooth" :style="{transform: neckState.pose==='stretch' ? 'translateY(5px)' : 'translateY(0)'}">
+                <path d="M104 114 L108 92 Q112 80 132 76 L168 76 Q188 80 192 92 L196 114 Z" fill="url(#neckBodyGrad)" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+                <g class="neck-smooth" :style="{opacity: neckState.pose==='stretch' ? 1 : 0}">
+                  <path d="M106 72 L106 86 M102 82 L106 87 L110 82" fill="none" stroke="#10f5c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M194 72 L194 86 M190 82 L194 87 L198 82" fill="none" stroke="#10f5c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+              <rect x="142" y="61" width="16" height="20" rx="6" fill="#94a3b8"/>
+              <g class="neck-smooth" :style="{opacity: neckState.pose!=='idle' ? 1 : 0}">
+                <path v-if="neckState.pose==='tiltL'" d="M156 58 Q166 68 164 78" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 8px #38bdf8)"/>
+                <path v-if="neckState.pose==='tiltR'" d="M144 58 Q134 68 136 78" fill="none" stroke="#a3e635" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 8px #a3e635)"/>
+                <path v-if="neckState.pose==='turnL'" d="M164 68 Q150 75 135 67" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #38bdf8)"/>
+                <path v-if="neckState.pose==='turnR'" d="M136 68 Q150 75 165 67" fill="none" stroke="#a3e635" stroke-width="2.5" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #a3e635)"/>
+                <line v-if="neckState.pose==='stretch'" x1="150" y1="54" x2="150" y2="80" stroke="#10f5c0" stroke-width="4.5" stroke-linecap="round" style="filter:drop-shadow(0 0 8px #10f5c0)"/>
+                <ellipse v-if="neckState.pose==='nodDown'" cx="150" cy="68" rx="12" ry="7" fill="#818cf8" opacity=".55" style="filter:drop-shadow(0 0 10px #818cf8)"/>
+                <ellipse v-if="neckState.pose==='nodUp'" cx="150" cy="68" rx="10" ry="9" fill="#fbbf24" opacity=".55" style="filter:drop-shadow(0 0 10px #fbbf24)"/>
+              </g>
+              <g class="neck-smooth" :style="neckHeadStyle">
+                <ellipse cx="129" cy="44" rx="3.2" ry="6" fill="#cbd5e1"/>
+                <ellipse cx="171" cy="44" rx="3.2" ry="6" fill="#cbd5e1"/>
+                <ellipse cx="150" cy="42" rx="20" ry="23" fill="#e2e8f0"/>
+                <g class="neck-smooth" :style="neckFaceStyle">
+                  <circle cx="143" cy="40" r="1.8" fill="#475569"/>
+                  <circle cx="157" cy="40" r="1.8" fill="#475569"/>
+                  <path d="M145 50 Q150 53 155 50" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+              </g>
+              <g class="neck-smooth" :style="{opacity: neckState.pose==='stretch' || neckState.pose==='nodUp' ? 1 : 0}">
+                <path d="M150 15 L150 4 M145 9 L150 3 L155 9" fill="none" :stroke="neckState.pose==='stretch' ? '#10f5c0' : '#fbbf24'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <g class="neck-smooth" :style="{opacity: neckState.pose==='nodDown' ? 1 : 0}">
+                <path d="M150 4 L150 15 M145 10 L150 16 L155 10" fill="none" stroke="#818cf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <text v-if="neckSideHint.side==='L'" x="108" y="46" text-anchor="end" font-size="11" font-weight="700" :fill="neckSideHint.color">{{ neckSideHint.text }}</text>
+              <text v-if="neckSideHint.side==='R'" x="192" y="46" text-anchor="start" font-size="11" font-weight="700" :fill="neckSideHint.color">{{ neckSideHint.text }}</text>
+              <defs>
+                <linearGradient id="neckBodyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#64748b"/>
+                  <stop offset="100%" stop-color="#334155"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <div class="pedals">
+            <div class="pedal" :class="neckLeftOn ? neckLaneMeta.leftPedalClass : ''">{{ neckLaneMeta.leftPedal }}</div>
+            <div class="pedal" :class="neckRightOn ? neckLaneMeta.rightPedalClass : ''">{{ neckLaneMeta.rightPedal }}</div>
+          </div>
+        </template>
+
+        <!-- /****************** 04. YTWL 开肩美背运动：轨道、2.5D小人与分步条 **************/ -->
+        <template v-else>
+          <div class="lanes-wrap">
+            <div class="lanes-head">
+              <span :style="{color: ytwlThemeHex}">L · 左肩背动作轨</span>
+              <span :style="{color: ytwlThemeHex}">R · 右肩背动作轨</span>
+            </div>
+            <div class="lane-field">
+              <div class="letter-watermark" :class="{hit: ytwlState.squeezeLevel >= 2}" :style="{color: ytwlThemeHex}">{{ ytwlState.letter }}</div>
+              <div class="lane">
+                <div class="lane-flash" :class="{on: ytwlState.squeezeLevel > 0}" :style="{background: ytwlGlowBg}"></div>
+                <div class="lane-clip">
+                  <div v-for="n in visibleNotes" :key="'YL'+n.key"
+                    class="note-bar" :class="n.barClass"
+                    :style="{top: n.top + '%', height: n.height + '%'}">
+                    <span>{{ n.text }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="lane">
+                <div class="lane-flash" :class="{on: ytwlState.squeezeLevel > 0}" :style="{background: ytwlGlowBg}"></div>
+                <div class="lane-clip">
+                  <div v-for="n in visibleNotes" :key="'YR'+n.key"
+                    class="note-bar" :class="n.barClass"
+                    :style="{top: n.top + '%', height: n.height + '%'}">
+                    <span>{{ n.text }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="hit-line-wrap"><div class="hit-line" :style="ytwlHitLineStyle"></div></div>
+              <div v-if="activeBanner" class="banner-pop" :class="activeBanner.color">{{ activeBanner.text }}</div>
+            </div>
+            <div class="hit-caption">{{ ytwlState.twoStage ? '两段式连贯发力：① 第一段到位 → ② 第二段顶峰夹背' : '长条落线展开夹背 · 结束时水平收回胸前' }}</div>
+          </div>
+
+          <div class="figure-box">
+            <svg class="ytwl-svg" viewBox="0 0 336 150">
+              <!-- 左侧：2.5D 透视正面半身小人（躯干中心 x=116） -->
+              <path d="M90 132 L92 78 Q94 64 108 62 L124 62 Q138 64 140 78 L142 132 Z" fill="url(#ytwlBodyGrad)" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+              <rect x="110" y="48" width="12" height="16" rx="5" fill="#94a3b8"/>
+              <circle cx="116" cy="34" r="14" fill="#e2e8f0"/>
+              <line x1="116" y1="64" x2="116" y2="124" stroke="rgba(255,255,255,.15)" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <!-- 胸前前平举透视参考圆弧 -->
+              <ellipse cx="116" cy="76" rx="22" ry="7" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1" stroke-dasharray="2 3"
+                :style="{opacity: ytwlState.poseKey==='FWD' ? 0.9 : 0.15, transition:'opacity .2s'}"/>
+
+              <!-- 左臂 -->
+              <line x1="92" y1="68" :x2="ytwlArm.ex" :y2="ytwlArm.ey"
+                :stroke="ytwlState.squeezeLevel > 0 ? ytwlThemeHex : '#94a3b8'" stroke-width="8.5" stroke-linecap="round"
+                :style="ytwlState.squeezeLevel >= 2 ? `filter:drop-shadow(0 0 7px ${ytwlThemeHex})` : ''"/>
+              <line :x1="ytwlArm.ex" :y1="ytwlArm.ey" :x2="ytwlArm.wx" :y2="ytwlArm.wy"
+                :stroke="ytwlState.squeezeLevel > 0 ? ytwlThemeHex : '#cbd5e1'" :stroke-width="ytwlArm.fw" stroke-linecap="round"
+                :style="ytwlState.squeezeLevel >= 2 ? `filter:drop-shadow(0 0 8px ${ytwlThemeHex})` : ''"/>
+              <circle :cx="ytwlArm.ex" :cy="ytwlArm.ey" r="3.4" fill="#e2e8f0" opacity=".65"/>
+              <circle :cx="ytwlArm.wx" :cy="ytwlArm.wy" :r="ytwlArm.hr + 2.2" :fill="ytwlState.squeezeLevel > 0 ? ytwlThemeHex : '#cbd5e1'" opacity=".22"/>
+              <circle :cx="ytwlArm.wx" :cy="ytwlArm.wy" :r="ytwlArm.hr" :fill="ytwlState.squeezeLevel > 0 ? '#ffffff' : '#e2e8f0'"
+                :stroke="ytwlState.squeezeLevel > 0 ? ytwlThemeHex : '#64748b'" stroke-width="1.5"/>
+
+              <!-- 右臂（严格水平镜像 x = 232 - lx） -->
+              <line x1="140" y1="68" :x2="232 - ytwlArm.ex" :y2="ytwlArm.ey"
+                :stroke="ytwlState.squeezeLevel > 0 ? ytwlThemeHex : '#94a3b8'" stroke-width="8.5" stroke-linecap="round"
+                :style="ytwlState.squeezeLevel >= 2 ? `filter:drop-shadow(0 0 7px ${ytwlThemeHex})` : ''"/>
+              <line :x1="232 - ytwlArm.ex" :y1="ytwlArm.ey" :x2="232 - ytwlArm.wx" :y2="ytwlArm.wy"
+                :stroke="ytwlState.squeezeLevel > 0 ? ytwlThemeHex : '#cbd5e1'" :stroke-width="ytwlArm.fw" stroke-linecap="round"
+                :style="ytwlState.squeezeLevel >= 2 ? `filter:drop-shadow(0 0 8px ${ytwlThemeHex})` : ''"/>
+              <circle :cx="232 - ytwlArm.ex" :cy="ytwlArm.ey" r="3.4" fill="#e2e8f0" opacity=".65"/>
+              <circle :cx="232 - ytwlArm.wx" :cy="ytwlArm.wy" :r="ytwlArm.hr + 2.2" :fill="ytwlState.squeezeLevel > 0 ? ytwlThemeHex : '#cbd5e1'" opacity=".22"/>
+              <circle :cx="232 - ytwlArm.wx" :cy="ytwlArm.wy" :r="ytwlArm.hr" :fill="ytwlState.squeezeLevel > 0 ? '#ffffff' : '#e2e8f0'"
+                :stroke="ytwlState.squeezeLevel > 0 ? ytwlThemeHex : '#64748b'" stroke-width="1.5"/>
+
+              <text x="116" y="146" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="600">{{ ytwlPoseCaption }}</text>
+
+              <!-- 右侧：背面肩胛骨夹紧透视小窗 -->
+              <g transform="translate(222, 16)">
+                <rect x="0" y="0" width="104" height="108" rx="14" fill="rgba(15,26,36,.84)" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+                <text x="52" y="16" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="700">背面肩胛骨视角</text>
+                <path d="M23 93 L25 44 Q29 30 52 30 Q75 30 79 44 L81 93 Z" fill="rgba(51,65,85,.5)"/>
+                <line x1="52" y1="28" x2="52" y2="91" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-dasharray="3 2"/>
+                <polygon class="scapula" points="30,42 45,44 40,70"
+                  :fill="ytwlState.squeezeLevel > 0 ? ytwlThemeHex : '#64748b'"
+                  :style="{transform: `translateX(${ytwlState.squeezeLevel * 2.8}px) translateY(${ytwlState.squeezeLevel * 1.1}px)`, filter: ytwlState.squeezeLevel >= 2 ? `drop-shadow(0 0 8px ${ytwlThemeHex})` : 'none'}"/>
+                <polygon class="scapula" points="74,42 59,44 64,70"
+                  :fill="ytwlState.squeezeLevel > 0 ? ytwlThemeHex : '#64748b'"
+                  :style="{transform: `translateX(${-ytwlState.squeezeLevel * 2.8}px) translateY(${ytwlState.squeezeLevel * 1.1}px)`, filter: ytwlState.squeezeLevel >= 2 ? `drop-shadow(0 0 8px ${ytwlThemeHex})` : 'none'}"/>
+                <g :style="{opacity: ytwlState.squeezeLevel > 0 ? 1 : 0.22, transition:'opacity .15s'}">
+                  <path d="M26 56 L36 56 M33 53 L36 56 L33 59" fill="none" :stroke="ytwlThemeHex" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M78 56 L68 56 M71 53 L68 56 L71 59" fill="none" :stroke="ytwlThemeHex" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <text x="52" y="101" text-anchor="middle" font-size="9.5" font-weight="700" :fill="ytwlState.squeezeLevel > 0 ? ytwlThemeHex : '#64748b'">
+                  {{ ytwlState.squeezeLevel === 2 ? '顶峰向脊柱夹紧！' : (ytwlState.squeezeLevel === 1 ? '肩胛开始内收' : '控制回到起势') }}
+                </text>
+              </g>
+              <defs>
+                <linearGradient id="ytwlBodyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#64748b"/>
+                  <stop offset="100%" stop-color="#334155"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <div class="step-row" :class="ytwlState.twoStage ? 'cols-4' : 'cols-2'">
+            <div v-for="(st, idx) in ytwlSteps" :key="idx" class="step-pill"
+              :class="ytwlState.activeStepIdx === idx ? (st.strong ? 'on-'+ytwlState.letter : 'on-soft') : ''">
+              {{ st.label }}
+            </div>
+          </div>
+        </template>
+
+        <!-- 公用训练底部文案 -->
+        <div class="footer">
+          <div class="footer-main">{{ currentMeta.footerMain }}</div>
+          <div class="footer-sub">空格暂停 · M 静音 · ESC 返回</div>
+        </div>
+
+        <!-- 公用暂停遮罩 -->
+        <div v-if="paused" class="pause-mask">
+          <div class="pause-title">已暂停</div>
+          <div class="pause-actions">
+            <button class="cta-btn" style="margin:0;padding:10px 24px" @click="togglePause">继续训练</button>
+            <button class="replay-btn" style="padding:10px 18px" @click="resetToIntro">重新开始</button>
+            <button class="replay-btn" style="padding:10px 18px" @click="goHome">返回首页</button>
+          </div>
+        </div>
+      </template>
+
+      <!-- 阶段 C：打卡完成页 -->
+      <template v-else>
+        <div class="done-wrap">
+          <div class="check-ring">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10f5c0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="done-num">{{ currentMeta.totalReps }}</div>
+          <div class="counter-total" style="margin-top:-6px">/ {{ currentMeta.totalReps }}</div>
+          <div class="title-main" style="font-size:26px;margin-top:2px">{{ currentMeta.doneTitle }}</div>
+          <div class="done-sub">{{ currentMeta.doneSub }}</div>
+          <button class="cta-btn" @click="handleCheckIn">{{ checkedIn ? '✓ 已记录今日打卡' : currentMeta.doneCta }}</button>
+          <div class="done-btns">
+            <button class="replay-btn" @click="resetToIntro">再来一遍</button>
+            <button class="replay-btn" @click="goHome">返回活动列表</button>
+          </div>
+        </div>
+
+        <div class="stage-cards" :class="'cols-'+currentMeta.stages.length">
+          <div v-for="st in currentMeta.stages" :key="st.tag" class="scard" :style="{'--accent': st.color}">
+            <div class="scard-tag">{{ st.tag }}</div>
+            <div class="scard-val">{{ st.reps }} 次</div>
+            <div class="scard-desc">{{ st.desc }}</div>
+          </div>
+        </div>
+        <div class="footer">
+          <div class="footer-main">{{ currentMeta.footerMain }}</div>
+          <div class="footer-sub">每天碎片时间轻松打卡</div>
+        </div>
+      </template>
+    </template>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, reactive, computed, onMounted, onUnmounted } = Vue;
+
+/****************** 公用模块：Web Audio 零依赖音频合成引擎 **************/
+/**
+ * 统一封装 4 项运动所需的全部节拍、电子鼓点与和声音效：
+ * - 使用 AudioContext.currentTime 提前 120ms 精准调度，保证音画零抖动同步
+ * - 全部采用纯合成器与白噪音缓冲，无需加载任何外部 mp3/wav 文件
+ */
+class WorkoutAudio {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.noiseBuffer = null;
+  }
+
+  /** 初始化音频上下文（需在用户首次点击或按键交互后调用） */
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+      // 预生成 0.5 秒白噪音缓冲，供军鼓/拍手/踩镲复用
+      const len = this.ctx.sampleRate * 0.5;
+      this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = this.noiseBuffer.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  }
+
+  /** 获取高精度音频时钟（秒） */
+  now() { return this.ctx ? this.ctx.currentTime : 0; }
+
+  /** 公用：3-2-1 倒计时与按钮提示滴声 */
+  playCountdown(num) {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(num === 1 ? 880 : 660, t);
+    g.gain.setValueAtTime(0.2, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+    osc.connect(g).connect(this.ctx.destination);
+    osc.start(t); osc.stop(t + 0.18);
+  }
+
+  /** 公用：电子底鼓 Kick */
+  playKick(t, gainVal = 0.66, decay = 0.17) {
+    if (this.muted || !this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(148, t);
+    osc.frequency.exponentialRampToValueAtTime(44, t + 0.095);
+    g.gain.setValueAtTime(gainVal, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + decay);
+    osc.connect(g).connect(this.ctx.destination);
+    osc.start(t); osc.stop(t + decay + 0.02);
+  }
+
+  /** 公用：军鼓 / 电子拍手 Snare-Clap */
+  playSnare(t, gainVal = 0.22, freq = 1400) {
+    if (this.muted || !this.ctx) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const f = this.ctx.createBiquadFilter();
+    f.type = 'bandpass'; f.frequency.setValueAtTime(freq, t); f.Q.value = 1.25;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(gainVal, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    src.connect(f).connect(g).connect(this.ctx.destination);
+    src.start(t); src.stop(t + 0.12);
+  }
+
+  /** 公用：闭合踩镲 Hi-Hat */
+  playHat(t, gainVal = 0.085) {
+    if (this.muted || !this.ctx) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const f = this.ctx.createBiquadFilter();
+    f.type = 'highpass'; f.frequency.setValueAtTime(7700, t);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(gainVal, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+    src.connect(f).connect(g).connect(this.ctx.destination);
+    src.start(t); src.stop(t + 0.05);
+  }
+
+  /** 公用：关卡切换 / 提速前的 EDM 加速滚奏 */
+  playRoll(tStart, duration) {
+    if (this.muted || !this.ctx) return;
+    const hits = 12;
+    const step = duration / hits;
+    for (let i = 0; i < hits; i++) {
+      const t = tStart + i * step;
+      const r = i / hits;
+      this.playSnare(t, 0.1 + r * 0.25, 950 + r * 2200);
+      if (i % 2 === 0) this.playKick(t, 0.26 + r * 0.34, 0.14);
+    }
+  }
+
+  /** 公用：训练完成明亮和弦琶音 */
+  playComplete() {
+    if (this.muted || !this.ctx) return;
+    const t0 = this.ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      const t = t0 + idx * 0.07;
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+      osc.connect(g).connect(this.ctx.destination);
+      osc.start(t); osc.stop(t + 0.92);
+    });
+  }
+
+  /** 公用（提肛 & 颈椎）：柔和中频纯正弦五度和声 + 柔钟泛音（无低频电流声） */
+  playSoftHoldChord(t, dur, rootFreq = 261.63, fifthFreq = 392.0, level = 0.18) {
+    if (this.muted || !this.ctx) return;
+    const master = this.ctx.createGain();
+    master.gain.setValueAtTime(0.0001, t);
+    master.gain.linearRampToValueAtTime(level, t + 0.05);
+    master.gain.setTargetAtTime(level * 0.58, t + 0.09, Math.max(0.18, dur * 0.45));
+    master.gain.setValueAtTime(level * 0.48, t + Math.max(0.12, dur - 0.1));
+    master.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.05);
+    master.connect(this.ctx.destination);
+
+    const osc1 = this.ctx.createOscillator();
+    const g1 = this.ctx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(rootFreq * 0.975, t);
+    osc1.frequency.exponentialRampToValueAtTime(rootFreq, t + 0.075);
+    g1.gain.value = 0.72;
+    osc1.connect(g1).connect(master);
+
+    const osc2 = this.ctx.createOscillator();
+    const g2 = this.ctx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(fifthFreq * 0.985, t);
+    osc2.frequency.exponentialRampToValueAtTime(fifthFreq, t + 0.075);
+    g2.gain.value = 0.28;
+    osc2.connect(g2).connect(master);
+
+    const bell = this.ctx.createOscillator();
+    const gBell = this.ctx.createGain();
+    bell.type = 'sine';
+    bell.frequency.setValueAtTime(rootFreq * 2, t);
+    gBell.gain.setValueAtTime(0.16, t);
+    gBell.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(0.24, dur * 0.45));
+    bell.connect(gBell).connect(master);
+
+    [osc1, osc2, bell].forEach(o => { o.start(t); o.stop(t + dur + 0.07); });
+  }
+
+  /** 勾脚专属：区分左脚/右脚/双脚的清脆音高提示 */
+  playFootCue(t, type, isFast = false) {
+    if (this.muted || !this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = type === 'B' ? 'triangle' : 'sine';
+    const freq = type === 'L' ? 523.25 : (type === 'R' ? 659.25 : 440);
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.12, t + 0.04);
+    g.gain.setValueAtTime(isFast ? 0.13 : 0.17, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + (isFast ? 0.08 : 0.12));
+    osc.connect(g).connect(this.ctx.destination);
+    osc.start(t); osc.stop(t + 0.13);
+  }
+
+  /** 提肛专属：第2关快提干脆弹拨音 */
+  playQuickPop(t) {
+    if (this.muted || !this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(320, t);
+    osc.frequency.exponentialRampToValueAtTime(510, t + 0.05);
+    g.gain.setValueAtTime(0.16, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    osc.connect(g).connect(this.ctx.destination);
+    osc.start(t); osc.stop(t + 0.12);
+  }
+
+  /** 颈椎专属：柔和回正提示音 */
+  playGentleRelax(t) {
+    if (this.muted || !this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(523.25, t);
+    osc.frequency.exponentialRampToValueAtTime(440, t + 0.08);
+    g.gain.setValueAtTime(0.09, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    osc.connect(g).connect(this.ctx.destination);
+    osc.start(t); osc.stop(t + 0.15);
+  }
+
+  /** YTWL 专属：中频电子拨弦和声（支持两段式音高上扬对比） */
+  playPluck(t, freqs, level = 0.16, dur = 0.32) {
+    if (this.muted || !this.ctx) return;
+    const master = this.ctx.createGain();
+    master.gain.setValueAtTime(0.0001, t);
+    master.gain.linearRampToValueAtTime(level, t + 0.02);
+    master.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    master.connect(this.ctx.destination);
+
+    freqs.forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = i === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.value = i === 0 ? 0.48 : 0.28;
+      osc.connect(g).connect(master);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    });
+  }
+}
+
+/****************** 公用模块：通用工具函数与本地打卡存储 **************/
+/** 将秒数格式化为 MM:SS */
+function formatTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** 生成当日 localStorage 打卡键名（每日自动刷新） */
+function getTodayStorageKey() {
+  const d = new Date();
+  return `office_workout_4in1_${d.getFullYear()}_${d.getMonth() + 1}_${d.getDate()}`;
+}
+
+/** 读取当日已完成运动 ID 列表 */
+function loadTodayCompleted() {
+  try { return JSON.parse(localStorage.getItem(getTodayStorageKey()) || '[]'); }
+  catch { return []; }
+}
+
+/** 持久化当日已完成运动 ID 列表 */
+function saveTodayCompleted(list) {
+  try { localStorage.setItem(getTodayStorageKey(), JSON.stringify(list)); }
+  catch {}
+}
+
+/** 生成背景浮动氛围微粒数组 */
+function createParticles(count = 16) {
+  const colors = ['#10f5c0', '#38bdf8', '#c084fc', '#fbbf24'];
+  return Array.from({ length: count }, (_, i) => ({
+    id: i,
+    x: Math.random() * 96 + 2,
+    y: Math.random() * 95 + 5,
+    s: Math.random() * 2.8 + 2,
+    c: colors[i % colors.length],
+    d: Math.random() * 6 + 6,
+    dl: -(Math.random() * 8)
+  }));
+}
+
+/****************** 01. 工位勾脚运动 (foot) **************/
+/** 元数据配置：如需分离此运动，完整拷贝本区块即可 */
+const FOOT_META = {
+  id: 'foot',
+  title: '工位勾脚',
+  totalReps: 100,
+  padLen: 3,
+  topBadge: '100次 · 约1分钟',
+  accent: '#10f5c0',
+  iconBg: 'rgba(16,245,192,.14)',
+  homeDesc: '桌子底下偷偷勾脚尖，同步 → 交替 → 2倍速变奏冲刺',
+  tags: ['促进血液循环', '餐后稳糖', '3关节奏'],
+  introPill: '坐着就能练 · 静音也能跟',
+  introPillClass: 'pill-mint',
+  benefit: '促进血液循环 · 餐后稳糖',
+  introTip: '桌子底下偷偷练 · 脚跟贴地 · 脚尖上勾',
+  bottomTip: '跟着霓虹方块落线一起勾',
+  footerMain: '勾脚尖：促进血液循环 · 餐后稳糖',
+  doneTitle: '打卡完成',
+  doneSub: '小腿前侧微酸、脚底微热就对了',
+  doneCta: '点击记录今日打卡 · 明天继续',
+  stages: [
+    { tag: '01 同步', reps: 30, color: '#10f5c0', desc: '双脚同步热身' },
+    { tag: '02 交替', reps: 40, color: '#22c1ff', desc: '常规 + 2倍速' },
+    { tag: '03 冲刺', reps: 30, color: '#fb923c', desc: '变奏 + 终极冲刺' }
+  ]
+};
+
+/** 勾脚 100 次时间轴构建（105 BPM 常规 + 210 BPM 2倍速冲刺） */
+function buildFootTimeline() {
+  const BEAT = 60 / 105;
+  const HALF = BEAT / 2;
+  const notes = [], banners = [], rolls = [];
+  let t = 1.4, id = 1;
+
+  // 第1关：双脚同步 30 次
+  for (let i = 0; i < 30; i++) {
+    notes.push({ id: id++, time: t, type: 'B', stage: 1, sub: '1a', fast: false, beatIdx: i });
+    t += BEAT;
+  }
+  // 第2关前半：左右交替常规 20 次（左脚先）
+  banners.push({ start: t - 0.1, end: t + 1.5, text: '第2关 · 左右交替（左脚先）', color: 'cyan' });
+  t += BEAT * 1.8;
+  for (let i = 0; i < 20; i++) {
+    notes.push({ id: id++, time: t, type: i % 2 === 0 ? 'L' : 'R', stage: 2, sub: '2a', fast: false, beatIdx: i });
+    t += BEAT;
+  }
+  // 第2关后半：2倍速左右交替 20 次（右脚先）
+  banners.push({ start: t - 0.1, end: t + 1.8, text: '提速！2倍速 · 右脚先来', color: 'cyan' });
+  rolls.push({ time: t + 0.15, duration: BEAT * 2.1, triggered: false });
+  t += BEAT * 2.4;
+  for (let i = 0; i < 20; i++) {
+    notes.push({ id: id++, time: t, type: i % 2 === 0 ? 'R' : 'L', stage: 2, sub: '2b', fast: true, beatIdx: i });
+    t += HALF;
+  }
+  // 第3关前半：变奏（左·左·右·双）20 次
+  banners.push({ start: t - 0.1, end: t + 1.6, text: '第3关 · 变奏（左 · 左 · 右 · 双）', color: 'orange' });
+  t += BEAT * 1.9;
+  const p3 = ['L', 'L', 'R', 'B'];
+  for (let i = 0; i < 20; i++) {
+    notes.push({ id: id++, time: t, type: p3[i % 4], stage: 3, sub: '3a', fast: false, beatIdx: i });
+    t += BEAT;
+  }
+  // 第3关后半：最后 10 次 2倍速冲刺
+  banners.push({ start: t - 0.1, end: t + 1.6, text: '最后 10 次 · 2倍速冲刺！', color: 'orange' });
+  rolls.push({ time: t + 0.15, duration: BEAT * 1.9, triggered: false });
+  t += BEAT * 2.2;
+  const f10 = ['L', 'L', 'R', 'B', 'L', 'L', 'R', 'B', 'B', 'B'];
+  for (let i = 0; i < 10; i++) {
+    notes.push({ id: id++, time: t, type: f10[i], stage: 3, sub: '3b', fast: true, beatIdx: i });
+    t += HALF;
+  }
+  return { notes, banners, rolls, totalDuration: Math.ceil(t + 0.6) };
+}
+
+/** 勾脚单拍音频调度 */
+function scheduleFootAudio(audio, playAt, n) {
+  audio.playKick(playAt, n.type === 'B' ? 0.76 : 0.6);
+  if (n.beatIdx % 2 === 1) audio.playSnare(playAt, n.fast ? 0.22 : 0.28);
+  audio.playHat(playAt, 0.1);
+  if (!n.fast) audio.playHat(playAt + (60 / 105) / 2, 0.07);
+  audio.playFootCue(playAt, n.type, n.fast);
+}
+
+/****************** 02. 工位提肛运动 (kegel) **************/
+/** 元数据配置：如需分离此运动，完整拷贝本区块即可 */
+const KEGEL_META = {
+  id: 'kegel',
+  title: '工位提肛',
+  totalReps: 50,
+  padLen: 2,
+  topBadge: '50次 · 约1分钟',
+  accent: '#818cf8',
+  iconBg: 'rgba(129,140,248,.16)',
+  homeDesc: '上半身纹丝不动，慢收蓄力 → 节奏快提 → 强效巩固',
+  tags: ['久坐护盆底', '隐蔽强核心', '柔和呼吸音'],
+  introPill: '工位终极隐蔽锻炼 · 同事看不出',
+  introPillClass: 'pill-mint',
+  benefit: '久坐护盆底 · 隐蔽强核心',
+  introTip: '上半身纹丝不动 · 呼气向上收紧盆底 · 吸气放松',
+  bottomTip: '短条快收快放 · 长条收紧保持',
+  footerMain: '隐蔽提肛：改善久坐循环 · 养护盆底核心',
+  doneTitle: '打卡完成',
+  doneSub: '小腹深层温热、下半身轻快就对了',
+  doneCta: '点击记录今日悄悄打卡 · 明天见',
+  stages: [
+    { tag: '01 慢收', reps: 15, color: '#10f5c0', desc: '精准找盆底上提感' },
+    { tag: '02 快提', reps: 25, color: '#818cf8', desc: '干脆一收一放' },
+    { tag: '03 保持', reps: 10, color: '#f59e0b', desc: '长保持巩固发力' }
+  ]
+};
+
+/** 提肛 50 次时间轴构建（慢收 15 + 快提 25 + 强效保持 10） */
+function buildKegelTimeline() {
+  const notes = [], banners = [], rolls = [];
+  let t = 1.45, id = 1;
+
+  // 第1关：慢收蓄力 15 次
+  for (let i = 0; i < 15; i++) {
+    notes.push({ id: id++, time: t, hold: 0.68, relaxAt: t + 0.68, stage: 1, isLong: true });
+    t += 1.32;
+  }
+  // 第2关：节奏快提 25 次
+  banners.push({ start: t - 0.25, end: t + 1.45, text: '第2关 · 节奏快提（一收一放）', color: 'indigo' });
+  t += 1.15;
+  for (let i = 0; i < 25; i++) {
+    notes.push({ id: id++, time: t, hold: 0.28, relaxAt: t + 0.36, stage: 2, isLong: false });
+    t += 0.72;
+  }
+  // 第3关：长收紧保持巩固 10 次
+  banners.push({ start: t - 0.1, end: t + 1.75, text: '最后 10 次 · 长收紧保持巩固！', color: 'amber' });
+  rolls.push({ time: t + 0.1, duration: 1.35, triggered: false });
+  t += 1.55;
+  for (let i = 0; i < 10; i++) {
+    notes.push({ id: id++, time: t, hold: 1.02, relaxAt: t + 1.02, stage: 3, isLong: true });
+    t += 1.62;
+  }
+  return { notes, banners, rolls, totalDuration: Math.round(t) };
+}
+
+/** 提肛单拍音频调度（已使用优化后的柔和中频纯正弦和声） */
+function scheduleKegelAudio(audio, startAudioTime, n) {
+  const playAt = startAudioTime + n.time;
+  audio.playKick(playAt, n.stage === 3 ? 0.72 : 0.6, 0.16);
+  audio.playHat(playAt, 0.08);
+  if (n.isLong) {
+    const root = n.stage === 3 ? 293.66 : 261.63;
+    const fifth = n.stage === 3 ? 440.0 : 392.0;
+    audio.playSoftHoldChord(playAt, n.hold, root, fifth, n.stage === 3 ? 0.21 : 0.18);
+    audio.playSnare(startAudioTime + n.relaxAt, 0.2, 1350);
+    audio.playHat(startAudioTime + n.relaxAt, 0.08);
+  } else {
+    audio.playQuickPop(playAt);
+    audio.playSnare(startAudioTime + n.relaxAt, 0.18, 1650);
+  }
+}
+
+/****************** 03. 工位颈椎舒缓操 (neck) **************/
+/** 元数据配置：如需分离此运动，完整拷贝本区块即可 */
+const NECK_META = {
+  id: 'neck',
+  title: '工位颈椎舒缓操',
+  totalReps: 32,
+  padLen: 2,
+  topBadge: '32次 · 约1分20秒',
+  accent: '#38bdf8',
+  iconBg: 'rgba(56,189,248,.16)',
+  homeDesc: '极慢安全护颈不头晕，含侧倾、转头、沉肩拔高与上下俯仰4节',
+  tags: ['安全慢节拍', '拒绝猛甩绕圈', '4节全放松'],
+  introPill: '粉丝私信点单 · 极慢安全护颈',
+  introPillClass: 'pill-cyan',
+  benefit: '安全慢节拍不头晕 · 拒绝猛甩绕圈',
+  introTip: '第1关慢侧倾 · 第2关慢转头 · 第3关沉肩拔高 · 第4关慢俯仰',
+  bottomTip: '全程极慢丝滑长条 · 慢慢做才最舒服',
+  footerMain: '科学护颈四步：慢侧倾松斜方 · 慢转头看肩 · 沉肩拔高 · 慢俯仰',
+  doneTitle: '颈椎舒缓完成',
+  doneSub: '脖颈温热轻松、转头顺滑不卡顿就对了',
+  doneCta: '点击记录今日护颈打卡 · 明天见',
+  stages: [
+    { tag: '01 慢侧倾', reps: 8, color: '#38bdf8', desc: '耳垂微靠肩' },
+    { tag: '02 慢转头', reps: 8, color: '#a3e635', desc: '慢转看肩' },
+    { tag: '03 沉肩拔高', reps: 8, color: '#10f5c0', desc: '头顶拔高沉肩' },
+    { tag: '04 慢俯仰', reps: 8, color: '#a78bfa', desc: '低头仰头舒颈' }
+  ]
+};
+
+/** 颈椎舒缓操 32 次时间轴构建（4 节各 8 次，第 4 节与第 2 节同款极慢节奏） */
+function buildNeckTimeline() {
+  const notes = [], banners = [], rolls = [];
+  let t = 1.5, id = 1;
+
+  // 第1关：左右慢侧倾 8 次
+  for (let i = 0; i < 8; i++) {
+    const isL = i % 2 === 0;
+    notes.push({ id: id++, time: t, hold: 1.18, relaxAt: t + 1.18, stage: 1, lane: isL ? 'L' : 'R', pose: isL ? 'tiltL' : 'tiltR' });
+    t += 2.05;
+  }
+  // 第2关：极慢左右转头看肩 8 次
+  banners.push({ start: t - 0.3, end: t + 1.6, text: '第2关 · 极慢左右转头看肩', color: 'cyan' });
+  t += 1.4;
+  for (let i = 0; i < 8; i++) {
+    const isL = i % 2 === 0;
+    notes.push({ id: id++, time: t, hold: 1.28, relaxAt: t + 1.28, stage: 2, lane: isL ? 'L' : 'R', pose: isL ? 'turnL' : 'turnR' });
+    t += 2.20;
+  }
+  // 第3关：沉肩拔高 8 次（双轨同步）
+  banners.push({ start: t - 0.3, end: t + 1.6, text: '第3关 · 头顶向上拔高 · 双肩下沉！', color: 'mint' });
+  t += 1.4;
+  for (let i = 0; i < 8; i++) {
+    notes.push({ id: id++, time: t, hold: 1.22, relaxAt: t + 1.22, stage: 3, lane: 'B', pose: 'stretch' });
+    t += 2.15;
+  }
+  // 第4关：极慢上下俯仰点头 8 次（与第2关同节奏：周期 2.20s，保持 1.28s）
+  banners.push({ start: t - 0.3, end: t + 1.6, text: '第4关 · 极慢上下俯仰点头', color: 'violet' });
+  t += 1.4;
+  for (let i = 0; i < 8; i++) {
+    const isDown = i % 2 === 0;
+    notes.push({ id: id++, time: t, hold: 1.28, relaxAt: t + 1.28, stage: 4, lane: isDown ? 'L' : 'R', pose: isDown ? 'nodDown' : 'nodUp' });
+    t += 2.20;
+  }
+  return { notes, banners, rolls, totalDuration: Math.ceil(t + 0.6) };
+}
+
+/** 颈椎舒缓操单拍音频调度 */
+function scheduleNeckAudio(audio, startAudioTime, n) {
+  const playAt = startAudioTime + n.time;
+  audio.playKick(playAt, 0.45, 0.15);
+  audio.playHat(playAt, 0.06);
+  const freqs = {
+    tiltL: [261.63, 392.0], tiltR: [293.66, 440.0],
+    turnL: [293.66, 440.0], turnR: [329.63, 493.88],
+    stretch: [349.23, 523.25],
+    nodDown: [261.63, 392.0], nodUp: [329.63, 493.88]
+  }[n.pose] || [261.63, 392.0];
+  audio.playSoftHoldChord(playAt, n.hold, freqs[0], freqs[1], 0.16);
+  audio.playGentleRelax(startAudioTime + n.relaxAt);
+  audio.playHat(startAudioTime + n.relaxAt, 0.07);
+}
+
+/****************** 04. YTWL 开肩美背运动 (ytwl) **************/
+/** 元数据配置：如需分离此运动，完整拷贝本区块即可 */
+const YTWL_META = {
+  id: 'ytwl',
+  title: 'YTWL 开肩美背',
+  totalReps: 76,
+  padLen: 2,
+  topBadge: '76次 · 约3分半',
+  accent: '#c084fc',
+  iconBg: 'rgba(192,132,252,.16)',
+  homeDesc: '国际公认黄金体态操，3轮76次，含胸前水平起势与 W/L 两段式 4 拍',
+  tags: ['改善圆肩驼背', 'W/L两段式', '肩胛骨透视'],
+  introPill: '国际公认黄金体态操 · 3轮76次',
+  introPillClass: 'pill-purple',
+  benefit: '改善圆肩驼背 · 精准激活肩袖与肩胛',
+  introTip: 'Y/T/W 均从胸前水平前平举起步 · W/L 为完整两段式 4 拍节奏',
+  bottomTip: '注意脊柱直立切勿塌腰 · 全程沉肩不耸肩 · 拇指朝后',
+  footerMain: '注意脊柱直立切勿塌腰 · 体态较严重可贴墙或俯卧练习',
+  doneTitle: 'YTWL 训练完成',
+  doneSub: '肩背酸胀发热、胸腔自然打开就对了！',
+  doneCta: '点击记录今日体态打卡 · 坚持变挺拔',
+  stages: [
+    { tag: 'Y · 上举', progLabel: 'Y 字', letter: 'Y', reps: 20, color: '#10f5c0', shortDesc: '前平举→Y', desc: '下斜方激活' },
+    { tag: 'T · 平展', progLabel: 'T 字', letter: 'T', reps: 20, color: '#22c1ff', shortDesc: '前平举→T', desc: '中背菱形肌' },
+    { tag: 'W · 两段', progLabel: 'W 字', letter: 'W', reps: 18, color: '#c084fc', shortDesc: '后拉→翻W', desc: '后拉+上翻' },
+    { tag: 'L · 两段', progLabel: 'L 字', letter: 'L', reps: 18, color: '#fbbf24', shortDesc: '外旋→展臂', desc: '外旋+展臂' }
+  ]
+};
+
+/**
+ * YTWL 2.5D 透视左臂关节坐标库（右臂按躯干中轴 x=116 自动镜像：rx = 232 - lx）
+ * - 肩关节固定 (92, 68)
+ * - hr: 拳头半径（近大远小，直观体现“水平向前伸直”的前后深度）
+ * - fw: 小臂线条宽度（随前景透视微调）
+ */
+const YTWL_POSES = {
+  FWD: { ex: 98, ey: 73, wx: 105, wy: 74, hr: 7.4, fw: 8.6, caption: '起势：双臂胸前水平前平举' },
+  Y:   { ex: 74, ey: 42, wx: 56,  wy: 16, hr: 5.0, fw: 7.4, caption: 'Y 字：斜上举过头 · 沉肩夹背' },
+  T:   { ex: 60, ey: 68, wx: 28,  wy: 68, hr: 5.0, fw: 7.4, caption: 'T 字：双臂水平外展 · 拇指朝后' },
+  W1:  { ex: 60, ey: 68, wx: 64,  wy: 76, hr: 7.2, fw: 8.4, caption: 'W ① 水平后拉屈肘 90°' },
+  W2:  { ex: 60, ey: 68, wx: 54,  wy: 33, hr: 5.4, fw: 7.6, caption: 'W ② 小臂向上外旋成 W 夹背' },
+  L0:  { ex: 88, ey: 98, wx: 106, wy: 98, hr: 7.2, fw: 8.2, caption: 'L 起势：大臂贴身 · 双手腹前合拢' },
+  L1:  { ex: 88, ey: 98, wx: 54,  wy: 96, hr: 5.6, fw: 7.6, caption: 'L ① 大臂贴身 · 小臂外旋成 L' },
+  L2:  { ex: 60, ey: 84, wx: 28,  wy: 76, hr: 5.0, fw: 7.4, caption: 'L ② 双臂向两侧水平伸直展臂' }
+};
+
+/** YTWL 3 轮 76 次时间轴构建（约 03:35：Y/T 2.0s 单段，W/L 3.2s 两段四拍） */
+function buildYtwlTimeline() {
+  const STD = 2.0;   // Y / T：2拍展开(1.0s) + 2拍收回胸前(1.0s)
+  const STEP = 0.8;  // W / L 两段式：4 步等拍（0.8s × 4 = 3.2s/次）
+  const notes = [], bars = [], banners = [], rolls = [];
+  let t = 1.5, id = 1;
+
+  const pushSingle = (count, cfg) => {
+    for (let i = 0; i < count; i++) {
+      const letter = typeof cfg.letter === 'function' ? cfg.letter(i) : cfg.letter;
+      notes.push({
+        id: id++, time: t, period: STD, twoStage: false,
+        letter, round: cfg.round, stageTitle: cfg.stageTitle, rhythmTip: cfg.rhythmTip,
+        startPose: 'FWD', activePose: letter
+      });
+      bars.push({
+        key: `${id}-1`, time: t, dur: 0.96,
+        barClass: letter === 'Y' ? 'c-mint' : 'c-sky',
+        text: letter === 'Y' ? 'Y · 上举' : 'T · 平展'
+      });
+      t += STD;
+    }
+  };
+
+  const pushTwoStage = (count, cfg) => {
+    const isW = cfg.letter === 'W';
+    for (let i = 0; i < count; i++) {
+      notes.push({
+        id: id++, time: t, period: STEP * 4, stepDur: STEP, twoStage: true,
+        letter: cfg.letter, round: cfg.round, stageTitle: cfg.stageTitle, rhythmTip: cfg.rhythmTip,
+        poses: isW ? ['W1', 'W2', 'W1', 'FWD'] : ['L1', 'L2', 'L1', 'L0']
+      });
+      bars.push({
+        key: `${id}-s1`, time: t, dur: STEP * 0.88,
+        barClass: isW ? 'c-W1' : 'c-L1',
+        text: isW ? '① 水平后拉' : '① 外旋成 L'
+      });
+      bars.push({
+        key: `${id}-s2`, time: t + STEP, dur: STEP * 0.92,
+        barClass: isW ? 'c-W2' : 'c-L2',
+        text: isW ? '② 上翻成 W' : '② 两侧展臂'
+      });
+      t += STEP * 4;
+    }
+  };
+
+  // 第 1 轮 · 经典激活（28 次）
+  pushSingle(8, { round: 1, letter: 'Y', stageTitle: '第1轮 · Y 字斜上举激活', rhythmTip: '胸前水平起势 → 2拍上举呈Y → 2拍收回胸前' });
+  banners.push({ start: t - 0.2, end: t + 1.35, text: '切换 T 字 · 胸前水平向两侧打开', color: 'cyan' });
+  t += 1.5;
+
+  pushSingle(8, { round: 1, letter: 'T', stageTitle: '第1轮 · T 字水平开肩', rhythmTip: '胸前水平起势 → 2拍平展呈T → 2拍合回胸前' });
+  banners.push({ start: t - 0.2, end: t + 1.45, text: '切换 W 两段式 · ①后拉 → ②上翻W → ③下翻 → ④前伸', color: 'purple' });
+  t += 1.6;
+
+  pushTwoStage(6, { round: 1, letter: 'W', stageTitle: '第1轮 · W 字两段式外旋', rhythmTip: '4拍节律：①水平后拉 → ②上翻成W → ③下翻回平 → ④前伸' });
+  banners.push({ start: t - 0.2, end: t + 1.45, text: '切换 L 两段式 · ①外旋L → ②展臂 → ③回L → ④合拢', color: 'amber' });
+  t += 1.6;
+
+  pushTwoStage(6, { round: 1, letter: 'L', stageTitle: '第1轮 · L 字两段式展臂', rhythmTip: '4拍节律：①贴身外旋L → ②两侧伸直 → ③屈肘回L → ④腹前合拢' });
+
+  // 第 2 轮 · 深度强化（28 次）
+  banners.push({ start: t - 0.1, end: t + 2.1, text: '第 2 轮 · 深度强化（全程沉肩不塌腰）', color: 'mint' });
+  rolls.push({ time: t + 0.3, duration: 1.5, triggered: false });
+  t += 2.4;
+
+  pushSingle(8, { round: 2, letter: 'Y', stageTitle: '第2轮 · Y 字斜上举强化', rhythmTip: '胸前水平起势 → 2拍上举夹下背 → 2拍控制收回' });
+  banners.push({ start: t - 0.2, end: t + 1.35, text: '第2轮 · T 字平展夹背强化', color: 'cyan' });
+  t += 1.5;
+
+  pushSingle(8, { round: 2, letter: 'T', stageTitle: '第2轮 · T 字水平夹背强化', rhythmTip: '双臂保持肩高 → 拇指朝后夹紧肩胛骨' });
+  banners.push({ start: t - 0.2, end: t + 1.45, text: '第2轮 · W 字两段式强化', color: 'purple' });
+  t += 1.6;
+
+  pushTwoStage(6, { round: 2, letter: 'W', stageTitle: '第2轮 · W 字两段式强化', rhythmTip: '手肘固定肩高不掉 · 上翻到底感受肩袖酸胀' });
+  banners.push({ start: t - 0.2, end: t + 1.45, text: '第2轮 · L 字两段式强化', color: 'amber' });
+  t += 1.6;
+
+  pushTwoStage(6, { round: 2, letter: 'L', stageTitle: '第2轮 · L 字两段式强化', rhythmTip: '大臂紧贴肋骨外旋 · 展臂时掌心朝上充分拉长' });
+
+  // 第 3 轮 · 燃背冲刺（20 次：W 两段 → YT 连击 → L 两段）
+  banners.push({ start: t - 0.1, end: t + 2.1, text: '终极第 3 轮 · W 两段燃背冲刺！', color: 'purple' });
+  rolls.push({ time: t + 0.3, duration: 1.5, triggered: false });
+  t += 2.4;
+
+  pushTwoStage(6, { round: 3, letter: 'W', stageTitle: '第3轮 · W 字两段式燃背', rhythmTip: '保持后背持续发力 · 1拉 2翻 3下 4伸 流畅连贯' });
+  banners.push({ start: t - 0.2, end: t + 1.4, text: 'YT 组合连击 · Y 与 T 交替！', color: 'cyan' });
+  t += 1.5;
+
+  pushSingle(8, { round: 3, letter: (i) => i % 2 === 0 ? 'Y' : 'T', stageTitle: '第3轮 · YT 交替连击', rhythmTip: '从胸前水平起步 · Y 上举与 T 平展交替进行' });
+  banners.push({ start: t - 0.2, end: t + 1.45, text: '最后 6 次 · L 两段式终极展臂收尾！', color: 'amber' });
+  t += 1.6;
+
+  pushTwoStage(6, { round: 3, letter: 'L', stageTitle: '第3轮 · L 字终极展臂收尾', rhythmTip: '充分外旋与两侧舒展 · 完美打开胸腔与肩背' });
+
+  return { notes, bars, banners, rolls, totalDuration: Math.ceil(t + 0.8) };
+}
+
+/** YTWL 单拍音频调度（Y/T 四拍律动；W/L 两段四拍递进） */
+function scheduleYtwlAudio(audio, p0, r) {
+  if (!r.twoStage) {
+    const ch = r.letter === 'Y' ? [261.63, 329.63, 392.0] : [293.66, 369.99, 440.0];
+    audio.playKick(p0, 0.66);
+    audio.playPluck(p0, ch, 0.16, 0.34);
+    audio.playHat(p0, 0.08);
+    audio.playSnare(p0 + 0.5, 0.19, 1500);
+    audio.playKick(p0 + 1.0, 0.48);
+    audio.playHat(p0 + 1.0, 0.08);
+    audio.playSnare(p0 + 1.5, 0.2, 1380);
+  } else {
+    const s = r.stepDur;
+    const c1 = r.letter === 'W' ? [261.63, 329.63] : [293.66, 349.23];
+    const c2 = r.letter === 'W' ? [329.63, 392.0, 493.88] : [349.23, 440.0, 523.25];
+    audio.playKick(p0, 0.58);
+    audio.playPluck(p0, c1, 0.14, 0.28);
+    audio.playHat(p0, 0.08);
+    audio.playKick(p0 + s, 0.72);
+    audio.playPluck(p0 + s, c2, 0.19, 0.4);
+    audio.playHat(p0 + s, 0.09);
+    audio.playSnare(p0 + s * 2, 0.21, 1480);
+    audio.playHat(p0 + s * 2, 0.07);
+    audio.playKick(p0 + s * 3, 0.42);
+    audio.playSnare(p0 + s * 3, 0.13, 1150);
+  }
+}
+
+/****************** 公用模块：Vue 3 主应用与训练总控引擎 **************/
+/** 4 项运动注册表（如需增删或单独拆分运动，只需调整此数组） */
+const EXERCISES = [FOOT_META, KEGEL_META, NECK_META, YTWL_META];
+
+createApp({
+  setup() {
+    const audio = new WorkoutAudio();
+    const exercises = EXERCISES;
+    const particles = createParticles(16);
+
+    /* ---------- 公用状态：路由、打卡与播放器控制 ---------- */
+    const doneToday = ref(loadTodayCompleted());
+    const markDoneToday = (id) => {
+      if (!doneToday.value.includes(id)) {
+        doneToday.value = [...doneToday.value, id];
+        saveTodayCompleted(doneToday.value);
+      }
+    };
+    const isDoneToday = (id) => doneToday.value.includes(id);
+    const completedCount = computed(() => doneToday.value.length);
+
+    const view = ref('home');         // 'home' | 'exercise'
+    const activeExId = ref('foot');   // 'foot' | 'kegel' | 'neck' | 'ytwl'
+    const phase = ref('intro');       // 'intro' | 'countdown' | 'workout' | 'done'
+    const countdownVal = ref(3);
+    const countdownProgress = ref(1);
+    const muted = ref(false);
+    const paused = ref(false);
+    const checkedIn = ref(false);
+
+    /* ---------- 公用状态：训练计时、计数、轨道音符与横幅 ---------- */
+    const count = ref(0);
+    const elapsed = ref(0);
+    const totalDuration = ref(60);
+    const currentStage = ref(1);
+    const counterPop = ref(false);
+    const visibleNotes = ref([]);
+    const activeBanner = ref(null);
+
+    /* ---------- 各运动专属响应式状态（按运动隔离，便于后续独立拆分） ---------- */
+    // 01. 勾脚专属状态
+    const footState = reactive({
+      sub: '1a', action: 'B',
+      leftLift: false, rightLift: false,
+      flashL: false, flashR: false,
+      flashLColor: 'radial-gradient(circle at 50% 86%,rgba(16,245,192,.45),transparent 70%)',
+      flashRColor: 'radial-gradient(circle at 50% 86%,rgba(16,245,192,.45),transparent 70%)'
+    });
+    const footBothLift = computed(() => footState.leftLift && footState.rightLift);
+
+    // 02. 提肛专属状态
+    const kegelState = reactive({ autoSqueeze: false, manualHold: false });
+    const isSqueezing = computed(() => kegelState.autoSqueeze || kegelState.manualHold);
+
+    // 03. 颈椎专属状态
+    const neckState = reactive({ pose: 'idle', activeLane: '' });
+
+    // 04. YTWL 专属状态
+    const ytwlState = reactive({
+      round: 1, letter: 'Y', twoStage: false,
+      stageTitle: '第1轮 · Y 字斜上举激活',
+      rhythmTip: '胸前水平起势 → 2拍上举呈Y → 2拍收回胸前',
+      poseKey: 'FWD', squeezeLevel: 0, activeStepIdx: 1,
+      doneByLetter: { Y: 0, T: 0, W: 0, L: 0 }
+    });
+    const ytwlArm = reactive({ ...YTWL_POSES.FWD });
+
+    /* ---------- 内部调度变量 ---------- */
+    let timeline = null;
+    let rafId = null;
+    let startAudioTime = 0;
+    let pauseElapsed = 0;
+    let nextHitIdx = 0;
+    let nextAudioIdx = 0;
+    let leftTimer = null, rightTimer = null, popTimer = null;
+
+    /* ---------- 公用计算属性 ---------- */
+    const currentMeta = computed(() => exercises.find(e => e.id === activeExId.value));
+    const ringCircumference = 2 * Math.PI * 52;
+    const countdownOffset = computed(() =>
+      phase.value === 'intro' ? 0 : ringCircumference * (1 - countdownProgress.value)
+    );
+    const formattedElapsed = computed(() => formatTime(elapsed.value));
+    const formattedTotal = computed(() => formatTime(totalDuration.value));
+    const paddedCount = computed(() => String(count.value).padStart(currentMeta.value.padLen, '0'));
+
+    /** 容器氛围主题色联动 */
+    const stageThemeClass = computed(() => {
+      if (view.value !== 'exercise' || phase.value !== 'workout') return '';
+      if (activeExId.value === 'kegel') {
+        return currentStage.value === 2 ? 'theme-indigo' : (currentStage.value === 3 ? 'theme-amber' : '');
+      }
+      if (activeExId.value === 'neck') {
+        return currentStage.value === 1 ? 'theme-cyan' : (currentStage.value === 4 ? 'theme-violet' : '');
+      }
+      if (activeExId.value === 'ytwl') {
+        return { Y: '', T: 'theme-cyan', W: 'theme-purple', L: 'theme-amber' }[ytwlState.letter] || '';
+      }
+      return '';
+    });
+
+    /** 顶部进度条激活态与进度百分比 */
+    const isStageActive = (idx) => {
+      if (activeExId.value === 'ytwl') return currentMeta.value.stages[idx].letter === ytwlState.letter;
+      return currentStage.value === idx + 1;
+    };
+    const stageProgress = (idx) => {
+      const stgs = currentMeta.value.stages;
+      if (activeExId.value === 'ytwl') {
+        const st = stgs[idx];
+        return Math.min(100, (ytwlState.doneByLetter[st.letter] / st.reps) * 100);
+      }
+      let start = 0;
+      for (let i = 0; i < idx; i++) start += stgs[i].reps;
+      return Math.min(100, Math.max(0, ((count.value - start) / stgs[idx].reps) * 100));
+    };
+
+    /* ---------- 02. 提肛专属视觉计算 ---------- */
+    const kegelThemeHex = computed(() =>
+      currentStage.value === 1 ? '#10f5c0' : (currentStage.value === 2 ? '#818cf8' : '#fbbf24')
+    );
+    const kegelGlowBg = computed(() => ({
+      1: 'radial-gradient(circle at 50% 86%,rgba(16,245,192,.36),transparent 72%)',
+      2: 'radial-gradient(circle at 50% 86%,rgba(129,140,248,.42),transparent 72%)',
+      3: 'radial-gradient(circle at 50% 86%,rgba(245,158,11,.38),transparent 72%)'
+    }[currentStage.value]));
+    const kegelHitLineStyle = computed(() => ({
+      background: `linear-gradient(90deg,transparent,${kegelThemeHex.value},#fff,${kegelThemeHex.value},transparent)`,
+      boxShadow: isSqueezing.value ? `0 0 18px ${kegelThemeHex.value},0 0 30px ${kegelThemeHex.value}` : `0 0 10px ${kegelThemeHex.value}99`
+    }));
+
+    /* ---------- 03. 颈椎专属视觉计算 ---------- */
+    const neckLaneMeta = computed(() => {
+      const s = currentStage.value;
+      if (s === 1) return {
+        leftHead: 'L · 向左侧倾', rightHead: 'R · 向右侧倾', leftColor: '#38bdf8', rightColor: '#a3e635',
+        leftGlow: 'radial-gradient(circle at 50% 86%,rgba(56,189,248,.42),transparent 72%)',
+        rightGlow: 'radial-gradient(circle at 50% 86%,rgba(163,230,53,.42),transparent 72%)',
+        leftPedal: 'L 向左慢倾', rightPedal: 'R 向右慢倾', leftPedalClass: 'on-sky', rightPedalClass: 'on-lime'
+      };
+      if (s === 2) return {
+        leftHead: 'L · 左转看肩', rightHead: 'R · 右转看肩', leftColor: '#38bdf8', rightColor: '#a3e635',
+        leftGlow: 'radial-gradient(circle at 50% 86%,rgba(56,189,248,.42),transparent 72%)',
+        rightGlow: 'radial-gradient(circle at 50% 86%,rgba(163,230,53,.42),transparent 72%)',
+        leftPedal: 'L 左转看肩', rightPedal: 'R 右转看肩', leftPedalClass: 'on-sky', rightPedalClass: 'on-lime'
+      };
+      if (s === 3) return {
+        leftHead: 'L · 沉肩放松', rightHead: 'R · 拉长颈椎', leftColor: '#10f5c0', rightColor: '#10f5c0',
+        leftGlow: 'radial-gradient(circle at 50% 86%,rgba(16,245,192,.44),transparent 72%)',
+        rightGlow: 'radial-gradient(circle at 50% 86%,rgba(16,245,192,.44),transparent 72%)',
+        leftPedal: 'L 沉肩放松', rightPedal: 'R 拉长颈椎', leftPedalClass: 'on-mint', rightPedalClass: 'on-mint'
+      };
+      return {
+        leftHead: '↓ 缓慢低头', rightHead: '↑ 缓慢仰头', leftColor: '#818cf8', rightColor: '#fbbf24',
+        leftGlow: 'radial-gradient(circle at 50% 86%,rgba(129,140,248,.44),transparent 72%)',
+        rightGlow: 'radial-gradient(circle at 50% 86%,rgba(245,158,11,.44),transparent 72%)',
+        leftPedal: '↓ 缓慢低头', rightPedal: '↑ 缓慢仰头', leftPedalClass: 'on-indigo', rightPedalClass: 'on-amber'
+      };
+    });
+    const neckLeftOn = computed(() => neckState.activeLane === 'L' || neckState.activeLane === 'B');
+    const neckRightOn = computed(() => neckState.activeLane === 'R' || neckState.activeLane === 'B');
+    const neckHitLineStyle = computed(() => {
+      const s = currentStage.value;
+      const c = s === 3 ? '#10f5c0' : (s === 4 ? '#a78bfa' : '#38bdf8');
+      return {
+        background: `linear-gradient(90deg,transparent,${c},#fff,${s === 4 ? '#fbbf24' : '#a3e635'},transparent)`,
+        boxShadow: neckState.pose !== 'idle' ? `0 0 18px ${c}` : `0 0 10px ${c}88`
+      };
+    });
+    const neckHeadStyle = computed(() => {
+      const p = neckState.pose, base = { transformOrigin: '150px 72px' };
+      if (p === 'tiltL') return { ...base, transform: 'rotate(-22deg)' };
+      if (p === 'tiltR') return { ...base, transform: 'rotate(22deg)' };
+      if (p === 'turnL') return { ...base, transform: 'translateX(-4px) rotate(-4deg)' };
+      if (p === 'turnR') return { ...base, transform: 'translateX(4px) rotate(4deg)' };
+      if (p === 'stretch') return { ...base, transform: 'translateY(-6px)' };
+      if (p === 'nodDown') return { ...base, transform: 'translateY(8px) scaleY(0.94)' };
+      if (p === 'nodUp') return { ...base, transform: 'translateY(-7px) scaleY(0.95)' };
+      return { ...base, transform: 'none' };
+    });
+    const neckFaceStyle = computed(() => {
+      const p = neckState.pose;
+      if (p === 'turnL') return { transform: 'translateX(-9px)' };
+      if (p === 'turnR') return { transform: 'translateX(9px)' };
+      if (p === 'nodDown') return { transform: 'translateY(6px)' };
+      if (p === 'nodUp') return { transform: 'translateY(-6px)' };
+      return { transform: 'none' };
+    });
+    const neckSideHint = computed(() => ({
+      tiltL: { side: 'L', text: '← 缓慢向左倾', color: '#38bdf8' },
+      tiltR: { side: 'R', text: '缓慢向右倾 →', color: '#a3e635' },
+      turnL: { side: 'L', text: '← 慢转向左肩', color: '#38bdf8' },
+      turnR: { side: 'R', text: '慢转向右肩 →', color: '#a3e635' },
+      stretch: { side: 'R', text: '↑ 头顶拔高 · 双肩下沉', color: '#10f5c0' },
+      nodDown: { side: 'L', text: '↓ 缓慢低头', color: '#818cf8' },
+      nodUp: { side: 'R', text: '缓慢仰头 ↑', color: '#fbbf24' }
+    }[neckState.pose] || { side: '', text: '', color: '' }));
+
+    /* ---------- 04. YTWL 专属视觉计算 ---------- */
+    const ytwlThemeHex = computed(() =>
+      ({ Y: '#10f5c0', T: '#22c1ff', W: '#c084fc', L: '#fbbf24' }[ytwlState.letter] || '#10f5c0')
+    );
+    const ytwlPoseCaption = computed(() => YTWL_POSES[ytwlState.poseKey]?.caption || '');
+    const ytwlGlowBg = computed(() => {
+      const a = ytwlState.squeezeLevel >= 2 ? 0.46 : 0.24;
+      const rgb = { Y: '16,245,192', T: '34,193,255', W: '192,132,252', L: '251,191,36' }[ytwlState.letter];
+      return `radial-gradient(circle at 50% 86%,rgba(${rgb},${a}),transparent 72%)`;
+    });
+    const ytwlHitLineStyle = computed(() => ({
+      background: `linear-gradient(90deg,transparent,${ytwlThemeHex.value},#fff,${ytwlThemeHex.value},transparent)`,
+      boxShadow: ytwlState.squeezeLevel >= 2 ? `0 0 18px ${ytwlThemeHex.value},0 0 30px ${ytwlThemeHex.value}` : `0 0 10px ${ytwlThemeHex.value}88`
+    }));
+    const ytwlSteps = computed(() => {
+      const lt = ytwlState.letter;
+      if (lt === 'Y') return [{ label: '① 斜上举呈 Y', strong: true }, { label: '② 收回胸前平举', strong: false }];
+      if (lt === 'T') return [{ label: '① 水平外展呈 T', strong: true }, { label: '② 合回胸前平举', strong: false }];
+      if (lt === 'W') return [
+        { label: '① 水平后拉', strong: true }, { label: '② 上翻成 W', strong: true },
+        { label: '③ 下翻回平', strong: false }, { label: '④ 前伸回正', strong: false }
+      ];
+      return [
+        { label: '① 外旋成 L', strong: true }, { label: '② 两侧展臂', strong: true },
+        { label: '③ 屈肘回 L', strong: false }, { label: '④ 腹前合拢', strong: false }
+      ];
+    });
+
+    /* ---------- 公用 HUD 文案与配色分发 ---------- */
+    const hudPillClass = computed(() => {
+      if (activeExId.value === 'foot') return currentStage.value === 1 ? 'pill-mint' : (currentStage.value === 2 ? 'pill-cyan' : 'pill-orange');
+      if (activeExId.value === 'kegel') return currentStage.value === 1 ? 'pill-mint' : (currentStage.value === 2 ? 'pill-indigo' : 'pill-amber');
+      if (activeExId.value === 'neck') return ['', 'pill-cyan', 'pill-cyan', 'pill-mint', 'pill-violet'][currentStage.value];
+      return { Y: 'pill-mint', T: 'pill-cyan', W: 'pill-purple', L: 'pill-amber' }[ytwlState.letter];
+    });
+
+    const hudBadgeText = computed(() => {
+      if (activeExId.value === 'foot') {
+        return {
+          '1a': '第1关 · 双脚同勾', '2a': '第2关 · 左右交替',
+          '2b': '第2关 · 左右交替 · 2X 提速', '3a': '第3关 · 变奏冲刺', '3b': '第3关 · 变奏冲刺 · 2X 提速'
+        }[footState.sub];
+      }
+      if (activeExId.value === 'kegel') {
+        return { 1: '第1关 · 慢收蓄力', 2: '第2关 · 节奏快提', 3: '第3关 · 强效巩固' }[currentStage.value];
+      }
+      if (activeExId.value === 'neck') {
+        return {
+          1: '第1关 · 左右缓慢倾松斜方', 2: '第2关 · 缓慢左右转头看肩',
+          3: '第3关 · 沉肩拉长颈椎归位', 4: '第4关 · 缓慢上下俯仰舒颈'
+        }[currentStage.value];
+      }
+      return ytwlState.stageTitle;
+    });
+
+    const hudRhythmLabel = computed(() => {
+      if (activeExId.value === 'foot') {
+        return {
+          '1a': '节奏：每拍双脚一起勾', '2a': '节奏：左右交替 · 左脚先',
+          '2b': '节奏：2倍速 · 右脚先', '3a': '节奏：左 · 左 · 右 · 双', '3b': '节奏：最后冲刺 · 2倍速'
+        }[footState.sub];
+      }
+      if (activeExId.value === 'kegel') {
+        return {
+          1: '节奏：第1拍收紧保持 · 第2拍放松',
+          2: '节奏：每拍干脆一收一放',
+          3: '节奏：深收保持1拍+ · 第2拍呼气放松'
+        }[currentStage.value];
+      }
+      if (activeExId.value === 'neck') {
+        return {
+          1: '节奏：第1拍慢倾保持 · 第2拍柔和回正',
+          2: '节奏：第1拍慢转轻看肩保持 · 第2拍缓慢转回',
+          3: '节奏：第1拍吸气向上拔高 · 第2拍呼气沉肩',
+          4: '节奏：第1拍慢俯仰保持 · 第2拍柔和回正'
+        }[currentStage.value];
+      }
+      return ytwlState.rhythmTip;
+    });
+
+    const hudActionLabel = computed(() => {
+      if (activeExId.value === 'foot') {
+        return footState.action === 'B' ? '双脚勾起' : (footState.action === 'L' ? '左脚勾起' : '右脚勾起');
+      }
+      if (activeExId.value === 'kegel') {
+        if (!isSqueezing.value) return '自然放松 · 顺畅呼吸';
+        return currentStage.value === 2 ? '收紧上提 ↑' : '向上收紧 · 保持住 ↑';
+      }
+      if (activeExId.value === 'neck') {
+        return {
+          tiltL: '缓慢向左侧倾 · 松右颈', tiltR: '缓慢向右侧倾 · 松左颈',
+          turnL: '缓慢向左转头看肩 ←', turnR: '缓慢向右转头看肩 →',
+          stretch: '↑ 头顶向上拔高 · 双肩下沉',
+          nodDown: '缓慢低头看胸口 ↓', nodUp: '缓慢仰头望天花板 ↑'
+        }[neckState.pose] || '柔和回正 · 放松呼吸';
+      }
+      if (ytwlState.poseKey === 'FWD' && ytwlState.twoStage && ytwlState.activeStepIdx === 3) {
+        return '④ 前伸回胸前水平平举';
+      }
+      return {
+        FWD: '胸前水平前平举 · 准备展开',
+        Y:   '斜上举呈 Y 字 · 沉肩夹下背',
+        T:   '水平外展呈 T 字 · 夹紧肩胛',
+        W1:  ytwlState.activeStepIdx === 0 ? '① 水平后拉屈肘 90°' : '③ 小臂下翻回水平屈肘',
+        W2:  '② 小臂向上外旋成 W · 顶峰夹背！',
+        L0:  '④ 小臂内旋 · 腹前合拢回正',
+        L1:  ytwlState.activeStepIdx === 0 ? '① 大臂贴身 · 小臂外旋成 L' : '③ 屈肘收回 L 字外旋位',
+        L2:  '② 双臂向两侧水平伸直展臂！'
+      }[ytwlState.poseKey] || '控制回正';
+    });
+
+    const hudActionColor = computed(() => {
+      if (activeExId.value === 'foot') {
+        return footState.action === 'B' ? 'var(--mint)' : (footState.action === 'L' ? 'var(--cyan)' : 'var(--lime)');
+      }
+      if (activeExId.value === 'kegel') return isSqueezing.value ? kegelThemeHex.value : '#cbd5e1';
+      if (activeExId.value === 'neck') {
+        const p = neckState.pose;
+        if (p === 'tiltL' || p === 'turnL') return '#38bdf8';
+        if (p === 'tiltR' || p === 'turnR') return '#a3e635';
+        if (p === 'stretch') return '#10f5c0';
+        if (p === 'nodDown') return '#818cf8';
+        if (p === 'nodUp') return '#fbbf24';
+        return '#cbd5e1';
+      }
+      return ytwlState.squeezeLevel > 0 ? ytwlThemeHex.value : '#cbd5e1';
+    });
+
+    const hudCounterStyle = computed(() => {
+      if (activeExId.value === 'kegel') {
+        return { color: isSqueezing.value ? '#fff' : '#e2e8f0', textShadow: isSqueezing.value ? `0 0 24px ${kegelThemeHex.value}88` : 'none' };
+      }
+      if (activeExId.value === 'ytwl') {
+        return { color: ytwlState.squeezeLevel > 0 ? '#fff' : '#e2e8f0', textShadow: ytwlState.squeezeLevel >= 2 ? `0 0 24px ${ytwlThemeHex.value}88` : 'none' };
+      }
+      return { color: '#ffffff' };
+    });
+
+    /* ---------- 公用流程控制：清理、切换运动、倒计时、暂停 ---------- */
+    const stopLoop = () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(leftTimer); clearTimeout(rightTimer); clearTimeout(popTimer);
+      footState.leftLift = false; footState.rightLift = false;
+      footState.flashL = false; footState.flashR = false;
+      kegelState.autoSqueeze = false; kegelState.manualHold = false;
+      neckState.pose = 'idle'; neckState.activeLane = '';
+      ytwlState.squeezeLevel = 0; ytwlState.poseKey = 'FWD';
+      Object.assign(ytwlArm, YTWL_POSES.FWD);
+      visibleNotes.value = []; activeBanner.value = null;
+    };
+
+    const openExercise = (id) => {
+      stopLoop();
+      activeExId.value = id;
+      phase.value = 'intro';
+      paused.value = false;
+      checkedIn.value = false;
+      view.value = 'exercise';
+    };
+
+    const goHome = () => {
+      stopLoop();
+      paused.value = false;
+      view.value = 'home';
+    };
+
+    /** 01. 勾脚专属：触发左右脚抬起与轨道闪光 */
+    const triggerFoot = (type, isFast = false) => {
+      const hold = isFast ? 155 : 250;
+      if (type === 'L' || type === 'B') {
+        footState.leftLift = true;
+        footState.flashLColor = type === 'B'
+          ? 'radial-gradient(circle at 50% 86%,rgba(16,245,192,.48),transparent 72%)'
+          : 'radial-gradient(circle at 50% 86%,rgba(34,193,255,.48),transparent 72%)';
+        footState.flashL = true;
+        clearTimeout(leftTimer);
+        leftTimer = setTimeout(() => { footState.leftLift = false; footState.flashL = false; }, hold);
+      }
+      if (type === 'R' || type === 'B') {
+        footState.rightLift = true;
+        footState.flashRColor = type === 'B'
+          ? 'radial-gradient(circle at 50% 86%,rgba(16,245,192,.48),transparent 72%)'
+          : 'radial-gradient(circle at 50% 86%,rgba(163,230,53,.48),transparent 72%)';
+        footState.flashR = true;
+        clearTimeout(rightTimer);
+        rightTimer = setTimeout(() => { footState.rightLift = false; footState.flashR = false; }, hold);
+      }
+    };
+    const manualFoot = (side) => { audio.init(); triggerFoot(side, true); };
+
+    /** 公用：3-2-1 倒计时启动 */
+    const startCountdown = () => {
+      if (phase.value !== 'intro') return;
+      audio.init();
+      phase.value = 'countdown';
+      countdownVal.value = 3;
+      countdownProgress.value = 1;
+      audio.playCountdown(3);
+
+      const t0 = performance.now();
+      let lastSec = 3;
+      const tick = (now) => {
+        if (phase.value !== 'countdown') return;
+        const dt = (now - t0) / 1000;
+        if (dt >= 3) { startWorkout(); return; }
+        const sec = 3 - Math.floor(dt);
+        if (sec !== lastSec) {
+          lastSec = sec;
+          countdownVal.value = sec;
+          audio.playCountdown(sec);
+        }
+        countdownProgress.value = 1 - (dt % 1);
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    };
+
+    /** 公用：按当前选中的运动构建时间轴并启动主循环 */
+    const startWorkout = () => {
+      stopLoop();
+      const builders = {
+        foot: buildFootTimeline,
+        kegel: buildKegelTimeline,
+        neck: buildNeckTimeline,
+        ytwl: buildYtwlTimeline
+      };
+      timeline = builders[activeExId.value]();
+      totalDuration.value = timeline.totalDuration;
+      count.value = 0;
+      elapsed.value = 0;
+      currentStage.value = 1;
+      footState.sub = '1a'; footState.action = 'B';
+      ytwlState.round = 1; ytwlState.letter = 'Y'; ytwlState.twoStage = false;
+      ytwlState.doneByLetter = { Y: 0, T: 0, W: 0, L: 0 };
+      ytwlState.activeStepIdx = 1;
+      paused.value = false;
+      checkedIn.value = false;
+      nextHitIdx = 0;
+      nextAudioIdx = 0;
+      phase.value = 'workout';
+      startAudioTime = audio.now();
+      loop();
+    };
+
+    /** 公用：60fps 音画同步主循环（音频提前调度 + 视觉判定 + 轨道音符更新） */
+    const loop = () => {
+      if (view.value !== 'exercise' || phase.value !== 'workout' || paused.value) return;
+      const now = audio.now();
+      const t = now - startAudioTime;
+      elapsed.value = Math.min(totalDuration.value, t);
+      const lookahead = t + 0.12;
+      const ex = activeExId.value;
+
+      /* ---- 1. 音频提前 120ms 调度 ---- */
+      while (nextAudioIdx < timeline.notes.length && timeline.notes[nextAudioIdx].time <= lookahead) {
+        const n = timeline.notes[nextAudioIdx];
+        const playAt = startAudioTime + n.time;
+        if (playAt >= now - 0.05) {
+          if (ex === 'foot') scheduleFootAudio(audio, playAt, n);
+          else if (ex === 'kegel') scheduleKegelAudio(audio, startAudioTime, n);
+          else if (ex === 'neck') scheduleNeckAudio(audio, startAudioTime, n);
+          else scheduleYtwlAudio(audio, playAt, n);
+        }
+        nextAudioIdx++;
+      }
+      for (const r of timeline.rolls) {
+        if (!r.triggered && r.time <= lookahead) {
+          r.triggered = true;
+          audio.playRoll(startAudioTime + r.time, r.duration);
+        }
+      }
+
+      /* ---- 2. 判定线计数触发 ---- */
+      while (nextHitIdx < timeline.notes.length && timeline.notes[nextHitIdx].time <= t) {
+        const n = timeline.notes[nextHitIdx];
+        count.value = n.id;
+        if (n.stage) currentStage.value = n.stage;
+        if (ex === 'foot') {
+          footState.sub = n.sub;
+          footState.action = n.type;
+          triggerFoot(n.type, n.fast);
+        } else if (ex === 'ytwl') {
+          ytwlState.doneByLetter = { ...ytwlState.doneByLetter, [n.letter]: ytwlState.doneByLetter[n.letter] + 1 };
+          ytwlState.round = n.round;
+          ytwlState.letter = n.letter;
+          ytwlState.twoStage = n.twoStage;
+          ytwlState.stageTitle = n.stageTitle;
+          ytwlState.rhythmTip = n.rhythmTip;
+        }
+        counterPop.value = true;
+        clearTimeout(popTimer);
+        popTimer = setTimeout(() => { counterPop.value = false; }, 95);
+        nextHitIdx++;
+      }
+
+      /* ---- 3. 各运动实时姿态与可见下落音符更新 ---- */
+      const list = [];
+      if (ex === 'foot') {
+        if (nextHitIdx < timeline.notes.length && timeline.notes[nextHitIdx].time - t < 1.3) {
+          currentStage.value = timeline.notes[nextHitIdx].stage;
+          footState.sub = timeline.notes[nextHitIdx].sub;
+        }
+        const fallWindow = 1.45, hitY = 86;
+        for (let i = Math.max(0, nextHitIdx - 2); i < timeline.notes.length; i++) {
+          const n = timeline.notes[i], dt = n.time - t;
+          if (dt > fallWindow) break;
+          if (dt < -0.18) continue;
+          list.push({ id: n.id, type: n.type, y: hitY - (dt / fallWindow) * (hitY + 6) });
+        }
+      } else if (ex === 'kegel') {
+        if (nextHitIdx < timeline.notes.length && timeline.notes[nextHitIdx].time - t < 1.3) {
+          currentStage.value = timeline.notes[nextHitIdx].stage;
+        }
+        let active = false;
+        for (let i = Math.max(0, nextHitIdx - 2); i < Math.min(timeline.notes.length, nextHitIdx + 1); i++) {
+          const n = timeline.notes[i];
+          if (t >= n.time && t <= n.time + n.hold) { active = true; break; }
+        }
+        kegelState.autoSqueeze = active;
+        const fallWindow = 1.55, speed = 100 / fallWindow;
+        for (let i = Math.max(0, nextHitIdx - 2); i < timeline.notes.length; i++) {
+          const n = timeline.notes[i], dt = n.time - t;
+          if (dt > fallWindow) break;
+          const bottomPct = 100 - dt * speed;
+          const heightPct = n.isLong ? (n.hold * speed) : 8.5;
+          const topPct = bottomPct - heightPct;
+          if (topPct >= 100 || bottomPct <= 0) continue;
+          list.push({
+            id: n.id, top: topPct, height: heightPct,
+            barClass: n.stage === 1 ? 'c-mint' : (n.stage === 2 ? 'c-indigo-short' : 'c-amber'),
+            label: n.isLong ? '收紧 · 保持' : ''
+          });
+        }
+      } else if (ex === 'neck') {
+        if (nextHitIdx < timeline.notes.length && timeline.notes[nextHitIdx].time - t < 1.3) {
+          currentStage.value = timeline.notes[nextHitIdx].stage;
+        }
+        let curPose = 'idle', curLane = '';
+        for (let i = Math.max(0, nextHitIdx - 2); i < Math.min(timeline.notes.length, nextHitIdx + 1); i++) {
+          const n = timeline.notes[i];
+          if (t >= n.time && t <= n.time + n.hold) { curPose = n.pose; curLane = n.lane; break; }
+        }
+        neckState.pose = curPose;
+        neckState.activeLane = curLane;
+        const fallWindow = 1.9, speed = 100 / fallWindow;
+        for (let i = Math.max(0, nextHitIdx - 2); i < timeline.notes.length; i++) {
+          const n = timeline.notes[i], dt = n.time - t;
+          if (dt > fallWindow) break;
+          const bottomPct = 100 - dt * speed;
+          const heightPct = n.hold * speed;
+          const topPct = bottomPct - heightPct;
+          if (topPct >= 100 || bottomPct <= 0) continue;
+          const textMap = { 1: ['慢倾 · 保持', '慢倾 · 保持'], 2: ['慢转 · 看肩', '慢转 · 看肩'], 3: ['拔高 · 沉肩', '拔高 · 沉肩'], 4: ['慢低 · 保持', '慢仰 · 保持'] }[n.stage];
+          const clsMap = { 1: ['c-sky', 'c-lime'], 2: ['c-sky', 'c-lime'], 3: ['c-mint', 'c-mint'], 4: ['c-indigo', 'c-amber'] }[n.stage];
+          list.push({ id: n.id, lane: n.lane, top: topPct, height: heightPct, leftClass: clsMap[0], rightClass: clsMap[1], leftText: textMap[0], rightText: textMap[1] });
+        }
+      } else {
+        // 04. YTWL 两段式姿态与 2.5D 手臂插值更新
+        let activeRep = null;
+        if (nextHitIdx > 0) {
+          const cur = timeline.notes[nextHitIdx - 1];
+          if (t >= cur.time && t < cur.time + cur.period) activeRep = cur;
+        }
+        if (activeRep) {
+          ytwlState.round = activeRep.round;
+          ytwlState.letter = activeRep.letter;
+          ytwlState.twoStage = activeRep.twoStage;
+          ytwlState.stageTitle = activeRep.stageTitle;
+          ytwlState.rhythmTip = activeRep.rhythmTip;
+          const dt = t - activeRep.time;
+          if (!activeRep.twoStage) {
+            if (dt < 1.0) { ytwlState.poseKey = activeRep.activePose; ytwlState.squeezeLevel = 2; ytwlState.activeStepIdx = 0; }
+            else { ytwlState.poseKey = activeRep.startPose; ytwlState.squeezeLevel = 0; ytwlState.activeStepIdx = 1; }
+          } else {
+            const idx = Math.min(3, Math.floor(dt / activeRep.stepDur));
+            ytwlState.poseKey = activeRep.poses[idx];
+            ytwlState.activeStepIdx = idx;
+            ytwlState.squeezeLevel = idx === 1 ? 2 : (idx === 0 || idx === 2 ? 1 : 0);
+          }
+        } else if (nextHitIdx < timeline.notes.length) {
+          const up = timeline.notes[nextHitIdx];
+          if (up.time - t < 1.4) {
+            ytwlState.round = up.round;
+            ytwlState.letter = up.letter;
+            ytwlState.twoStage = up.twoStage;
+            ytwlState.stageTitle = up.stageTitle;
+            ytwlState.rhythmTip = up.rhythmTip;
+            ytwlState.poseKey = up.letter === 'L' ? 'L0' : 'FWD';
+            ytwlState.squeezeLevel = 0;
+            ytwlState.activeStepIdx = up.twoStage ? 3 : 1;
+          }
+        }
+        // 2.5D 关节坐标平滑插值
+        const target = YTWL_POSES[ytwlState.poseKey] || YTWL_POSES.FWD;
+        const k = 0.16;
+        ytwlArm.ex += (target.ex - ytwlArm.ex) * k;
+        ytwlArm.ey += (target.ey - ytwlArm.ey) * k;
+        ytwlArm.wx += (target.wx - ytwlArm.wx) * k;
+        ytwlArm.wy += (target.wy - ytwlArm.wy) * k;
+        ytwlArm.hr += (target.hr - ytwlArm.hr) * k;
+        ytwlArm.fw += (target.fw - ytwlArm.fw) * k;
+
+        const fallWindow = 2.0, speed = 100 / fallWindow;
+        for (let i = 0; i < timeline.bars.length; i++) {
+          const b = timeline.bars[i], dt = b.time - t;
+          if (dt > fallWindow) break;
+          const bottomPct = 100 - dt * speed;
+          const heightPct = b.dur * speed;
+          const topPct = bottomPct - heightPct;
+          if (topPct >= 100 || bottomPct <= 0) continue;
+          list.push({ key: b.key, barClass: b.barClass, text: b.text, top: topPct, height: heightPct });
+        }
+      }
+      visibleNotes.value = list;
+      activeBanner.value = timeline.banners.find(b => t >= b.start && t <= b.end) || null;
+
+      /* ---- 4. 完成检测与自动记录今日打卡 ---- */
+      const last = timeline.notes[timeline.notes.length - 1];
+      const endAt = last.time + (last.period || last.hold || 0) + 0.5;
+      if (nextHitIdx >= timeline.notes.length && t >= endAt) {
+        stopLoop();
+        phase.value = 'done';
+        markDoneToday(ex);
+        checkedIn.value = true;
+        audio.playComplete();
+        return;
+      }
+
+      rafId = requestAnimationFrame(loop);
+    };
+
+    const toggleMute = () => { muted.value = !muted.value; audio.muted = muted.value; };
+    const togglePause = () => {
+      if (view.value !== 'exercise' || phase.value !== 'workout') return;
+      if (!paused.value) {
+        paused.value = true;
+        pauseElapsed = audio.now() - startAudioTime;
+        cancelAnimationFrame(rafId);
+      } else {
+        paused.value = false;
+        startAudioTime = audio.now() - pauseElapsed;
+        loop();
+      }
+    };
+    const resetToIntro = () => { stopLoop(); paused.value = false; phase.value = 'intro'; };
+    const handleCheckIn = () => { markDoneToday(activeExId.value); checkedIn.value = true; audio.init(); audio.playCountdown(1); };
+
+    /* ---------- 公用 PC 端快捷键监听 ---------- */
+    const onKeyDown = (e) => {
+      if (view.value !== 'exercise') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (phase.value === 'intro') startCountdown();
+        else if (phase.value === 'workout') togglePause();
+      } else if (e.key === 'm' || e.key === 'M') {
+        toggleMute();
+      } else if (e.code === 'Escape') {
+        goHome();
+      } else if (activeExId.value === 'foot' && phase.value === 'workout') {
+        if (e.code === 'ArrowLeft' || e.key === 'a' || e.key === 'A') manualFoot('L');
+        if (e.code === 'ArrowRight' || e.key === 'd' || e.key === 'D') manualFoot('R');
+      } else if (activeExId.value === 'kegel' && phase.value === 'workout' && e.code === 'ArrowUp') {
+        kegelState.manualHold = true;
+      }
+    };
+    const onKeyUp = (e) => { if (e.code === 'ArrowUp') kegelState.manualHold = false; };
+
+    onMounted(() => {
+      window.addEventListener('keydown', onKeyDown);
+      window.addEventListener('keyup', onKeyUp);
+    });
+    onUnmounted(() => {
+      stopLoop();
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    });
+
+    return {
+      exercises, particles, view, activeExId, phase, currentMeta,
+      completedCount, isDoneToday, countdownVal, ringCircumference, countdownOffset,
+      muted, paused, checkedIn, count, paddedCount, formattedElapsed, formattedTotal,
+      currentStage, stageThemeClass, isStageActive, stageProgress, counterPop,
+      visibleNotes, activeBanner,
+      hudPillClass, hudBadgeText, hudRhythmLabel, hudActionLabel, hudActionColor, hudCounterStyle,
+      footState, footBothLift, manualFoot,
+      kegelState, isSqueezing, kegelThemeHex, kegelGlowBg, kegelHitLineStyle,
+      neckState, neckLaneMeta, neckLeftOn, neckRightOn, neckHitLineStyle, neckHeadStyle, neckFaceStyle, neckSideHint,
+      ytwlState, ytwlArm, ytwlThemeHex, ytwlPoseCaption, ytwlGlowBg, ytwlHitLineStyle, ytwlSteps,
+      openExercise, goHome, startCountdown, toggleMute, togglePause, resetToIntro, handleCheckIn
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
