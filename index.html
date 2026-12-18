@@ -143,7 +143,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#02060a;color:var(--
 .rhythm-sub{font-size:11.5px;color:#94a3b8;margin-top:2px}
 
 /* 公用音游轨道骨架与判定线 */
-.lanes-wrap{position:relative;z-index:2;flex:1;min-height:172px;max-height:262px;margin:6px 0 2px;display:flex;flex-direction:column}
+.lanes-wrap{position:relative;z-index:2;flex:1;min-height:172px;max-height:262px;margin:6px 0 2px;display:flex;flex-direction:column;cursor:pointer}
 .lanes-head{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 10px 5px;font-size:11.5px;font-weight:700;text-align:center}
 .lane-field{position:relative;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 10px;overflow:hidden}
 .lane{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.01) 0%,rgba(255,255,255,.038) 85%,rgba(255,255,255,.01) 100%);border-left:1px solid rgba(255,255,255,.05);border-right:1px solid rgba(255,255,255,.05);border-radius:10px;overflow:hidden}
@@ -221,7 +221,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#02060a;color:var(--
 .foot-arrow.show{opacity:1}
 
 /****************** 02. 工位提肛运动专属样式 **************/
-.single-track-wrap{position:relative;z-index:2;flex:1;min-height:175px;max-height:265px;margin:6px 0 2px;display:flex;flex-direction:column;align-items:center}
+.single-track-wrap{position:relative;z-index:2;flex:1;min-height:175px;max-height:265px;margin:6px 0 2px;display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .single-track-field{position:relative;flex:1;width:62%;max-width:240px;background:linear-gradient(180deg,rgba(255,255,255,.01) 0%,rgba(255,255,255,.045) 86%,rgba(255,255,255,.01) 100%);border-left:1px solid rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.06);border-radius:12px;overflow:hidden}
 .track-head{font-size:11.5px;font-weight:700;letter-spacing:.5px;margin-bottom:5px}
 .pelvis-pulse{transition:opacity .14s ease,transform .18s cubic-bezier(.2,1.2,.4,1);transform-origin:112px 84px}
@@ -454,7 +454,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#02060a;color:var(--
 
         <!-- /****************** 01. 工位勾脚运动：轨道、小人与踏板 **************/ -->
         <template v-if="activeExId==='foot'">
-          <div class="lanes-wrap">
+          <div class="lanes-wrap" @click="togglePause">
             <div class="lanes-head">
               <span style="color:var(--cyan)">L · 左脚</span>
               <span style="color:var(--lime)">R · 右脚</span>
@@ -515,7 +515,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#02060a;color:var(--
 
         <!-- /****************** 02. 工位提肛运动：轨道、小人与状态条 **************/ -->
         <template v-else-if="activeExId==='kegel'">
-          <div class="single-track-wrap">
+          <div class="single-track-wrap" @click="togglePause">
             <div class="track-head" :style="{color: kegelThemeHex}">吸间呼吸提肛轨</div>
             <div class="single-track-field">
               <div class="lane-flash" :class="{on: isSqueezing}" :style="{background: kegelGlowBg}"></div>
@@ -576,7 +576,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#02060a;color:var(--
 
         <!-- /****************** 03. 工位颈椎舒缓操：轨道、小人与指示条 **************/ -->
         <template v-else-if="activeExId==='neck'">
-          <div class="lanes-wrap">
+          <div class="lanes-wrap" @click="togglePause">
             <div class="lanes-head">
               <span :style="{color: neckLaneMeta.leftColor}">{{ neckLaneMeta.leftHead }}</span>
               <span :style="{color: neckLaneMeta.rightColor}">{{ neckLaneMeta.rightHead }}</span>
@@ -663,7 +663,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#02060a;color:var(--
 
         <!-- /****************** 04. YTWL 开肩美背运动：轨道、2.5D小人与分步条 **************/ -->
         <template v-else>
-          <div class="lanes-wrap">
+          <div class="lanes-wrap" @click="togglePause">
             <div class="lanes-head">
               <span :style="{color: ytwlThemeHex}">L · 左肩背动作轨</span>
               <span :style="{color: ytwlThemeHex}">R · 右肩背动作轨</span>
@@ -773,11 +773,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#02060a;color:var(--
         <!-- 公用训练底部文案 -->
         <div class="footer">
           <div class="footer-main">{{ currentMeta.footerMain }}</div>
-          <div class="footer-sub">空格暂停 · M 静音 · ESC 返回</div>
+          <div class="footer-sub">点击中间区域或按空格暂停 · M 静音 · ESC 返回</div>
         </div>
 
         <!-- 公用暂停遮罩 -->
-        <div v-if="paused" class="pause-mask">
+        <div v-if="paused" class="pause-mask" @click.self="togglePause">
           <div class="pause-title">已暂停</div>
           <div class="pause-actions">
             <button class="cta-btn" style="margin:0;padding:10px 24px" @click="togglePause">继续训练</button>
@@ -853,18 +853,27 @@ class WorkoutAudio {
   /** 获取高精度音频时钟（秒） */
   now() { return this.ctx ? this.ctx.currentTime : 0; }
 
-  /** 公用：3-2-1 倒计时与按钮提示滴声 */
-  playCountdown(num) {
+  /** 公用：3-2-1 倒计时与按钮提示滴声（保留每一声自然衰减） */
+  playCountdown(num, at = null) {
     if (this.muted || !this.ctx) return;
-    const t = this.ctx.currentTime;
+    const t = at === null ? this.ctx.currentTime : at;
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(num === 1 ? 880 : 660, t);
-    g.gain.setValueAtTime(0.2, t);
+    g.gain.setValueAtTime(0.6, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
     osc.connect(g).connect(this.ctx.destination);
     osc.start(t); osc.stop(t + 0.18);
+  }
+
+  /** 一次性排程 3-2-1 三声倒计时，保证三声起始音量一致、不逐级减弱 */
+  playCountdown321() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.playCountdown(3, t);
+    this.playCountdown(2, t + 1);
+    this.playCountdown(1, t + 2);
   }
 
   /** 公用：电子底鼓 Kick */
@@ -1840,6 +1849,10 @@ createApp({
       visibleNotes.value = []; activeBanner.value = null;
     };
 
+    /* 运动详情页写入浏览器历史，手机返回键先回首页而不是退出应用 */
+    let historyPushed = false;
+    let ignoringPop = false;
+
     const openExercise = (id) => {
       stopLoop();
       activeExId.value = id;
@@ -1847,12 +1860,31 @@ createApp({
       paused.value = false;
       checkedIn.value = false;
       view.value = 'exercise';
+      if (!historyPushed) {
+        history.pushState({ ...(history.state || {}), view: 'exercise', id }, '', location.href);
+        historyPushed = true;
+      }
     };
 
     const goHome = () => {
       stopLoop();
       paused.value = false;
       view.value = 'home';
+      if (historyPushed) {
+        historyPushed = false;
+        ignoringPop = true;
+        history.back();
+      }
+    };
+
+    const onPopState = () => {
+      if (ignoringPop) { ignoringPop = false; return; }
+      if (view.value === 'exercise') {
+        historyPushed = false;
+        stopLoop();
+        paused.value = false;
+        view.value = 'home';
+      }
     };
 
     /** 01. 勾脚专属：触发左右脚抬起与轨道闪光 */
@@ -1886,7 +1918,7 @@ createApp({
       phase.value = 'countdown';
       countdownVal.value = 3;
       countdownProgress.value = 1;
-      audio.playCountdown(3);
+      audio.playCountdown321();
 
       const t0 = performance.now();
       let lastSec = 3;
@@ -1898,7 +1930,6 @@ createApp({
         if (sec !== lastSec) {
           lastSec = sec;
           countdownVal.value = sec;
-          audio.playCountdown(sec);
         }
         countdownProgress.value = 1 - (dt % 1);
         rafId = requestAnimationFrame(tick);
@@ -2159,11 +2190,13 @@ createApp({
     onMounted(() => {
       window.addEventListener('keydown', onKeyDown);
       window.addEventListener('keyup', onKeyUp);
+      window.addEventListener('popstate', onPopState);
     });
     onUnmounted(() => {
       stopLoop();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('popstate', onPopState);
     });
 
     return {
