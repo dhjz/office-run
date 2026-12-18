@@ -2182,5 +2182,42 @@ createApp({
   }
 }).mount('#app');
 </script>
+<script>
+/* ---------- 屏幕常亮：页面加载后自执行，切回页面自动重新申请 ---------- */
+(function () {
+  if (!('wakeLock' in navigator)) return;
+  let wakeLock = null;
+  let requesting = false;
+
+  async function requestWakeLock() {
+    if (requesting || wakeLock || document.visibilityState !== 'visible') return;
+    requesting = true;
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } catch (err) {
+      console.warn('[WakeLock] 申请失败：', err);
+    } finally {
+      requesting = false;
+    }
+  }
+
+  // 页面切回前台时，系统会释放锁，需要重新申请
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') requestWakeLock();
+  });
+  // 部分浏览器要求用户手势后才能申请，首次交互时兜底重试
+  ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
+    window.addEventListener(evt, () => { if (!wakeLock) requestWakeLock(); }, { passive: true });
+  });
+  // 离开页面时主动释放
+  window.addEventListener('pagehide', () => {
+    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  });
+
+  if (document.visibilityState === 'visible') requestWakeLock();
+  else document.addEventListener('visibilitychange', requestWakeLock, { once: true });
+})();
+</script>
 </body>
 </html>
