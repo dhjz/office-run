@@ -76,6 +76,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#02060a;color:var(--
 .act-name{font-size:16px;font-weight:800;color:#fff;letter-spacing:.4px}
 .act-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px}
 .act-desc{font-size:11.5px;color:#94a3b8;margin-top:3px;line-height:1.4}
+.act-ref{display:inline;font-size:11px;color:var(--purple);margin-left:4px;line-height:1.4;text-decoration:none;word-break:break-all;transition:color .15s}
+.act-ref:hover{color:#e9d5ff;text-decoration:underline}
 .act-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06);gap:8px}
 .act-tags{display:flex;gap:5px;flex-wrap:wrap}
 .act-tag{font-size:10px;color:#cbd5e1;background:rgba(255,255,255,.06);padding:2px 7px;border-radius:6px}
@@ -347,7 +349,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#02060a;color:var(--
                   <span class="act-badge" :style="{background: ex.iconBg, color: ex.accent}">{{ ex.topBadge }}</span>
                   <span v-if="isDoneToday(ex.id)" class="done-chip">✓ 已打卡</span>
                 </div>
-                <div class="act-desc">{{ ex.homeDesc }}</div>
+                <div class="act-desc">{{ ex.homeDesc }}<a v-if="ex.refUrl" class="act-ref" :href="ex.refUrl" target="_blank" rel="noopener noreferrer" @click.stop>动作参考: {{ ex.refUrl }}</a></div>
               </div>
             </div>
             <div class="act-bottom">
@@ -1338,7 +1340,8 @@ const YTWL_META = {
   topBadge: '76次 · 约3分半',
   accent: '#c084fc',
   iconBg: 'rgba(192,132,252,.16)',
-  homeDesc: '国际公认黄金体态操，3轮76次，含胸前水平起势与 W/L 两段式 4 拍',
+  homeDesc: '国际公认黄金体态操，3轮76次',
+  refUrl: 'https://bilibili.com/video/BV18HV5zrE2o/',
   tags: ['改善圆肩驼背', 'W/L两段式', '肩胛骨透视'],
   introPill: '国际公认黄金体态操 · 3轮76次',
   introPillClass: 'pill-purple',
